@@ -163,6 +163,51 @@ export class ITunesProvider {
     });
   }
 
+  async fetchBatchAlbumsTracks(
+    collectionIds: number[],
+    artistName: string,
+    genreKey: string
+  ): Promise<Map<number, IngestionTrack[]>> {
+    if (collectionIds.length === 0) return new Map();
+
+    const resultMap = new Map<number, IngestionTrack[]>();
+    const chunkSize = 50;
+    for (let i = 0; i < collectionIds.length; i += chunkSize) {
+      const chunk = collectionIds.slice(i, i + chunkSize);
+      const url = `https://itunes.apple.com/lookup?id=${chunk.join(',')}&entity=song&${ITUNES_LOCALE}&limit=200`;
+      const body = await itunesFetch(url);
+      await sleep(this.delayMs);
+
+      const rawTracks = (body?.results || []).filter((r: any) => r.wrapperType === 'track' && r.kind === 'song');
+      for (const r of rawTracks) {
+        const cId = r.collectionId;
+        if (!cId) continue;
+        if (!resultMap.has(cId)) resultMap.set(cId, []);
+
+        const duration = r.trackTimeMillis ? Math.round(r.trackTimeMillis / 1000) : 210;
+        const releaseYear = r.releaseDate ? new Date(r.releaseDate).getFullYear() : undefined;
+
+        resultMap.get(cId)!.push({
+          title: r.trackName,
+          artistName: r.artistName || artistName,
+          albumTitle: r.collectionName || '',
+          itunesTrackId: r.trackId,
+          itunesCollectionId: cId,
+          duration,
+          coverImage: upscaleArtwork(r.artworkUrl100),
+          releaseYear,
+          genreKey,
+          explicit: r.trackExplicitness === 'explicit',
+          trackNumber: r.trackNumber,
+          isrc: r.isrc,
+          language: 'English',
+        });
+      }
+    }
+
+    return resultMap;
+  }
+
   async searchTracksByQuery(query: string, limit = 10): Promise<IngestionTrack[]> {
     const url = `https://itunes.apple.com/search?media=music&entity=song&${ITUNES_LOCALE}&limit=${limit}&term=${encodeURIComponent(query)}`;
     const body = await itunesFetch(url);

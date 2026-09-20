@@ -283,6 +283,12 @@ export class CatalogIngestionService {
       recommendation_metadata: r.recommendation_metadata,
     }));
 
+    // Fast-pass check: If this artist is already heavily seeded in the DB with 30+ tracks,
+    // skip re-fetching all albums from iTunes to jump immediately to un-seeded artists.
+    if (existingSongs.length >= 30 && !options.dryRun) {
+      return { songsAdded: 0, albumsAdded: 0, duplicatesSkipped: existingSongs.length, filteredCount: 0 };
+    }
+
     const isFullDiscography = [
       'frank ocean',
       'franck ocean',
@@ -304,9 +310,7 @@ export class CatalogIngestionService {
       'radiohead',
     ].some((name) => artistName.toLowerCase().includes(name));
 
-    // 4. Fetch artist's albums from iTunes:
-    // For full discography acts, pull up to 200 releases keeping all editions/deluxe/singles.
-    // Track-level deduplication against the DB ensures zero duplicate tracks are created.
+    // 4. Fetch artist's albums from iTunes
     const albumLimit = isFullDiscography ? 200 : 60;
     const itunesAlbums = await this.itunes.fetchArtistAlbums(
       itunesArtist.artistId,
@@ -319,19 +323,17 @@ export class CatalogIngestionService {
     // Select albums: full discography for prioritized artists, top 40 for others
     const selectedAlbums = isFullDiscography ? itunesAlbums : itunesAlbums.slice(0, 40);
 
+    // Fast batch fetch: retrieve tracks across ALL selected albums in ONE single multi-ID lookup call!
+    const collectionIds = selectedAlbums.map((a) => a.itunesCollectionId).filter((id): id is number => Boolean(id));
+    const batchTracksMap = await this.itunes.fetchBatchAlbumsTracks(collectionIds, artistName, genreKey);
+
     let audioIdx = 0;
     const pendingSongs: any[] = [];
 
     for (const album of selectedAlbums) {
       if (!album.itunesCollectionId) continue;
 
-      const tracks = await this.itunes.fetchAlbumTracks(
-        album.itunesCollectionId,
-        artistName,
-        album.title,
-        genreKey
-      );
-
+      const tracks = batchTracksMap.get(album.itunesCollectionId) || [];
       if (tracks.length === 0) continue;
 
       // Ensure album row exists

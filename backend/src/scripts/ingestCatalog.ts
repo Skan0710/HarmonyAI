@@ -130,30 +130,35 @@ async function main() {
       await sleep(100);
     }
 
-    // If still below target, use MusicBrainz discovery
+    // If still below target, use MusicBrainz discovery with deep pagination
     if (currentTotal < targetTracks && !targetGenre) {
       console.log('\n🌐 Expanding discovery via MusicBrainz for additional English artists...');
       const mb = new MusicBrainzProvider();
-      const genresToDiscover = ['rock', 'pop', 'indie', 'metal', 'hip-hop', 'electronic', 'country', 'jazz'];
+      const genresToDiscover = ['rock', 'pop', 'indie', 'metal', 'hip-hop', 'electronic', 'country', 'jazz', 'r-and-b'];
 
       for (const g of genresToDiscover) {
         if (currentTotal >= targetTracks) break;
         console.log(`   Searching MusicBrainz for top English ${g} artists...`);
-        const mbArtists = await mb.discoverArtistsByGenre(g, 25);
-
-        for (const mba of mbArtists) {
+        
+        for (let offset = 0; offset < 500; offset += 50) {
           if (currentTotal >= targetTracks) break;
-          process.stdout.write(`   MB: ${mba.name} (${g})... `);
-          try {
-            const res = await ingestionService.ingestArtistCatalog(mba.name, g, { dryRun: isDryRun });
-            totalSongsAdded += res.songsAdded;
-            totalAlbumsAdded += res.albumsAdded;
-            totalDuplicatesSkipped += res.duplicatesSkipped;
-            totalFilteredCount += res.filteredCount;
-            currentTotal += res.songsAdded;
-            console.log(`+${res.songsAdded} songs | Total in DB: ~${currentTotal}`);
-          } catch (err: any) {
-            console.log(`⚠️ ${err.message}`);
+          const mbArtists = await mb.discoverArtistsByGenre(g, 50, offset);
+          if (mbArtists.length === 0) break;
+
+          for (const mba of mbArtists) {
+            if (currentTotal >= targetTracks) break;
+            process.stdout.write(`   MB [${g}]: ${mba.name}... `);
+            try {
+              const res = await ingestionService.ingestArtistCatalog(mba.name, g, { dryRun: isDryRun });
+              totalSongsAdded += res.songsAdded;
+              totalAlbumsAdded += res.albumsAdded;
+              totalDuplicatesSkipped += res.duplicatesSkipped;
+              totalFilteredCount += res.filteredCount;
+              currentTotal += res.songsAdded;
+              console.log(`+${res.songsAdded} songs | Total in DB: ~${currentTotal}`);
+            } catch (err: any) {
+              console.log(`⚠️ ${err.message}`);
+            }
           }
         }
       }
