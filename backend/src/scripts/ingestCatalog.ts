@@ -2,6 +2,7 @@ import dotenv from 'dotenv';
 import { supabase } from '../config/supabase.js';
 import { CatalogIngestionService } from '../ingestion/services/catalogIngestionService.js';
 import { CURATED_ENGLISH_ARTISTS } from '../ingestion/providers/curatedEnglishArtists.js';
+import { CURATED_HINDI_ARTISTS } from '../ingestion/providers/curatedHindiArtists.js';
 import { MusicBrainzProvider } from '../ingestion/providers/musicbrainzProvider.js';
 
 dotenv.config();
@@ -36,11 +37,14 @@ async function main() {
     ? parseInt(targetArg.split('=')[1], 10)
     : parseInt(process.env.CATALOG_TARGET_TRACKS || '50000', 10);
 
+  const isHindi = args.includes('--language=hindi');
+  const language = isHindi ? 'Hindi' : 'English';
+
   const genreArg = args.find((a) => a.startsWith('--genre='));
   const targetGenre = genreArg ? genreArg.split('=')[1].toLowerCase() : null;
 
   console.log('\n======================================================');
-  console.log('🎵 HarmonyAI English-Language Catalog Expansion');
+  console.log(`🎵 HarmonyAI ${language}-Language Catalog Expansion`);
   console.log('======================================================');
   console.log(`Mode:           ${isTest ? 'TEST (3 artists only)' : 'FULL EXPANSION'}`);
   console.log(`Target Tracks:  ${targetTracks}`);
@@ -69,17 +73,24 @@ async function main() {
 
   if (isTest) {
     // Test mode: pick 3 prominent English artists with rich catalogs
-    const testArtists = [
-      { name: 'Radiohead', genre: 'rock' },
-      { name: 'The Strokes', genre: 'indie' },
-      { name: 'Oasis', genre: 'rock' },
-    ];
+    const testArtists = isHindi
+      ? [
+          { name: 'Arijit Singh', genre: 'pop' },
+          { name: 'Kishore Kumar', genre: 'pop' },
+          { name: 'Badshah', genre: 'hip-hop' },
+        ]
+      : [
+          { name: 'Radiohead', genre: 'rock' },
+          { name: 'The Strokes', genre: 'indie' },
+          { name: 'Oasis', genre: 'rock' },
+        ];
 
     console.log('🧪 Starting Small Test with 3 artists:');
     for (const artist of testArtists) {
       console.log(`\n🎤 Ingesting: ${artist.name} (${artist.genre})...`);
       const res = await ingestionService.ingestArtistCatalog(artist.name, artist.genre, {
         dryRun: isDryRun,
+        language,
       });
       totalSongsAdded += res.songsAdded;
       totalAlbumsAdded += res.albumsAdded;
@@ -91,12 +102,16 @@ async function main() {
     }
   } else {
     // Full scale expansion
-    let artistsToProcess = CURATED_ENGLISH_ARTISTS;
+    let artistsToProcess = isHindi
+      ? CURATED_HINDI_ARTISTS.filter(
+          (a, i, all) => all.findIndex((b) => b.name.toLowerCase() === a.name.toLowerCase()) === i
+        )
+      : CURATED_ENGLISH_ARTISTS;
     if (targetGenre) {
       artistsToProcess = artistsToProcess.filter((a) => a.genre.toLowerCase() === targetGenre);
     }
 
-    console.log(`🚀 Processing curated roster of ${artistsToProcess.length} English artists...`);
+    console.log(`🚀 Processing curated roster of ${artistsToProcess.length} ${language} artists...`);
 
     let currentTotal = initialCounts.songs;
 
@@ -112,6 +127,7 @@ async function main() {
       try {
         const res = await ingestionService.ingestArtistCatalog(artist.name, artist.genre, {
           dryRun: isDryRun,
+          language,
         });
 
         totalSongsAdded += res.songsAdded;
@@ -131,7 +147,7 @@ async function main() {
     }
 
     // If still below target, use MusicBrainz discovery with deep pagination
-    if (currentTotal < targetTracks && !targetGenre) {
+    if (currentTotal < targetTracks && !targetGenre && !isHindi) {
       console.log('\n🌐 Expanding discovery via MusicBrainz for additional English artists...');
       const mb = new MusicBrainzProvider();
       const genresToDiscover = ['rock', 'pop', 'indie', 'metal', 'hip-hop', 'electronic', 'country', 'jazz', 'r-and-b'];

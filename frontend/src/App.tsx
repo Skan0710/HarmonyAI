@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { MainLayout } from './components/MainLayout';
 import { AppErrorBoundary } from './components/AppErrorBoundary';
 import { ProtectedRoute } from './components/ProtectedRoute';
@@ -47,7 +47,8 @@ import { KeyboardShortcutsModal } from './components/KeyboardShortcutsModal';
 import { usePlayerStore } from './store/usePlayerStore';
 
 function App() {
-  const { fetchCurrentUser, isAuthenticated } = useAuthStore();
+  const { fetchCurrentUser, isAuthenticated, isInitializing } = useAuthStore();
+  const hasStoredToken = typeof window !== 'undefined' && !!localStorage.getItem('harmonyai_token');
   const { fetchLikedSongs } = useLikedSongsStore();
   const { fetchPreferences } = usePreferenceStore();
   const isFullPlayerOpen = usePlayerStore((state) => state.isFullPlayerOpen);
@@ -82,7 +83,16 @@ function App() {
       <GoogleAnalytics />
       <Routes>
         {/* Landing page always opens first; auth is resolved in the background */}
-        <Route path="/" element={<LandingPage />} />
+        <Route
+          path="/"
+          element={
+            isAuthenticated ? (
+              <Navigate to="/home" replace />
+            ) : isInitializing && hasStoredToken ? null : (
+              <LandingPage />
+            )
+          }
+        />
 
         {/* Public Routes */}
         <Route path="/landing" element={<LandingPage />} />
