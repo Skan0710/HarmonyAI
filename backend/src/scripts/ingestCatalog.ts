@@ -3,6 +3,7 @@ import { supabase } from '../config/supabase.js';
 import { CatalogIngestionService } from '../ingestion/services/catalogIngestionService.js';
 import { CURATED_ENGLISH_ARTISTS } from '../ingestion/providers/curatedEnglishArtists.js';
 import { CURATED_HINDI_ARTISTS } from '../ingestion/providers/curatedHindiArtists.js';
+import { CURATED_FEATURED_ARTISTS } from '../ingestion/providers/curatedFeaturedArtists.js';
 import { MusicBrainzProvider } from '../ingestion/providers/musicbrainzProvider.js';
 
 dotenv.config();
@@ -37,6 +38,7 @@ async function main() {
     ? parseInt(targetArg.split('=')[1], 10)
     : parseInt(process.env.CATALOG_TARGET_TRACKS || '50000', 10);
 
+  const isFeatured = args.includes('--featured');
   const isHindi = args.includes('--language=hindi');
   const language = isHindi ? 'Hindi' : 'English';
 
@@ -71,7 +73,27 @@ async function main() {
   let totalDuplicatesSkipped = 0;
   let totalFilteredCount = 0;
 
-  if (isTest) {
+  if (isFeatured) {
+    console.log(`⭐ Featured artists: full discography for ${CURATED_FEATURED_ARTISTS.length} fan favourites`);
+    for (const artist of CURATED_FEATURED_ARTISTS) {
+      process.stdout.write(`   ${artist.name} (${artist.language})... `);
+      try {
+        const res = await ingestionService.ingestArtistCatalog(artist.name, artist.genre, {
+          dryRun: isDryRun,
+          language: artist.language,
+          fullDiscography: true,
+        });
+        totalSongsAdded += res.songsAdded;
+        totalAlbumsAdded += res.albumsAdded;
+        totalDuplicatesSkipped += res.duplicatesSkipped;
+        totalFilteredCount += res.filteredCount;
+        console.log(`+${res.songsAdded} songs (+${res.albumsAdded} albums) | Deduplicated: ${res.duplicatesSkipped} | Filtered: ${res.filteredCount}`);
+      } catch (err: any) {
+        console.log(`⚠️ Error: ${err.message}`);
+      }
+      await sleep(100);
+    }
+  } else if (isTest) {
     // Test mode: pick 3 prominent English artists with rich catalogs
     const testArtists = isHindi
       ? [
