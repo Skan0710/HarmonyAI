@@ -250,10 +250,12 @@ export class CatalogIngestionService {
     duplicatesSkipped: number;
     filteredCount: number;
   }> {
-    const { dryRun = false, language = 'English' } = options;
-    const isHindi = language === 'Hindi';
-    const itunes = isHindi ? this.itunesHindi : this.itunes;
-    const trackFilter = isHindi ? isHindiTrack : isEnglishTrack;
+    const { dryRun = false, language = 'English', fullDiscography = false } = options;
+    const isIndic = language !== 'English';
+    const itunes = isIndic ? this.itunesHindi : this.itunes;
+    const trackFilter = isIndic
+      ? (t: IngestionTrack) => isHindiTrack(t, language === 'Punjabi')
+      : isEnglishTrack;
     let songsAdded = 0;
     let albumsAdded = 0;
     let duplicatesSkipped = 0;
@@ -291,11 +293,11 @@ export class CatalogIngestionService {
 
     // Fast-pass check: If this artist is already heavily seeded in the DB with 30+ tracks,
     // skip re-fetching all albums from iTunes to jump immediately to un-seeded artists.
-    if (existingSongs.length >= 30 && !options.dryRun) {
+    if (existingSongs.length >= 30 && !options.dryRun && !fullDiscography) {
       return { songsAdded: 0, albumsAdded: 0, duplicatesSkipped: existingSongs.length, filteredCount: 0 };
     }
 
-    const isFullDiscography = [
+    const isFullDiscography = fullDiscography || [
       'frank ocean',
       'franck ocean',
       'kanye west',
@@ -395,7 +397,7 @@ export class CatalogIngestionService {
             acousticness: defaults.acousticness,
             instrumentalness: defaults.instrumentalness,
           },
-          tags: [genreKey.toLowerCase(), isHindi ? 'hindi-catalog' : 'english-catalog'],
+          tags: [genreKey.toLowerCase(), `${language.toLowerCase()}-catalog`],
           language,
           explicit: Boolean(track.explicit),
           lyrics: '',

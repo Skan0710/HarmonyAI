@@ -103,7 +103,7 @@ const HINDI_REJECTED_SCRIPT_REGEX =
 // Other Indian languages that share the Bollywood storefront.
 const NON_HINDI_KEYWORDS = ['punjabi', 'bhangra', 'tamil', 'telugu', 'malayalam', 'kannada', 'bengali', 'marathi', 'gujarati', 'k-pop', 'kpop', 'j-pop', 'jpop'];
 
-export function isHindiTrack(track: IngestionTrack): { valid: boolean; reason?: string } {
+export function isHindiTrack(track: IngestionTrack, allowPunjabi = false): { valid: boolean; reason?: string } {
   const { title, artistName, albumTitle, duration } = track;
 
   if (!title || !title.trim()) return { valid: false, reason: 'Empty title' };
@@ -116,7 +116,10 @@ export function isHindiTrack(track: IngestionTrack): { valid: boolean; reason?: 
   if (HINDI_REJECTED_SCRIPT_REGEX.test(combinedText)) {
     return { valid: false, reason: 'Non-Latin script (title must be transliterated)' };
   }
-  for (const keyword of [...NON_MUSIC_KEYWORDS, ...NON_HINDI_KEYWORDS]) {
+  const blocked = allowPunjabi
+    ? NON_HINDI_KEYWORDS.filter((k) => k !== 'punjabi' && k !== 'bhangra')
+    : NON_HINDI_KEYWORDS;
+  for (const keyword of [...NON_MUSIC_KEYWORDS, ...blocked]) {
     if (combinedText.includes(keyword)) {
       return { valid: false, reason: `Contains forbidden keyword: "${keyword}"` };
     }

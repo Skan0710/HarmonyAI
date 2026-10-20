@@ -42,7 +42,8 @@ export interface IngestionOptions {
   testArtistLimit?: number;
   genres?: string[];
   dryRun?: boolean;
-  language?: 'English' | 'Hindi';
+  language?: 'English' | 'Hindi' | 'Punjabi';
+  fullDiscography?: boolean;
 }
 
 export interface IngestionReport {
