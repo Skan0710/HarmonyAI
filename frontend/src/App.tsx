@@ -38,6 +38,7 @@ import { useAuthStore } from './store/useAuthStore';
 import { useLikedSongsStore } from './store/useLikedSongsStore';
 import { usePreferenceStore } from './store/usePreferenceStore';
 import { GoogleAnalytics } from './components/GoogleAnalytics';
+import { Analytics } from '@vercel/analytics/react';
 
 import { MiniPlayer } from './components/MiniPlayer';
 import { QueueDrawer } from './components/QueueDrawer';
@@ -81,6 +82,7 @@ function App() {
     <AppErrorBoundary>
     <BrowserRouter>
       <GoogleAnalytics />
+      <Analytics />
       <Routes>
         {/* Landing page always opens first; auth is resolved in the background */}
         <Route
