@@ -1,6 +1,7 @@
 import { IngestionAlbum, IngestionTrack } from '../types.js';
 
-const ITUNES_LOCALE = 'country=US&lang=en_us';
+export const ITUNES_LOCALE_US = 'country=US&lang=en_us';
+export const ITUNES_LOCALE_IN = 'country=IN&lang=en_us';
 const DEFAULT_DELAY_MS = 150;
 const MAX_RETRIES = 3;
 
@@ -45,13 +46,17 @@ async function itunesFetch(url: string, retries = MAX_RETRIES): Promise<any | nu
 
 export class ITunesProvider {
   private delayMs: number;
+  private locale: string;
+  private language: string;
 
-  constructor(delayMs = DEFAULT_DELAY_MS) {
+  constructor(delayMs = DEFAULT_DELAY_MS, locale = ITUNES_LOCALE_US, language = 'English') {
     this.delayMs = delayMs;
+    this.locale = locale;
+    this.language = language;
   }
 
   async searchArtist(name: string): Promise<{ artistId: number; name: string; primaryGenre?: string } | null> {
-    const url = `https://itunes.apple.com/search?entity=musicArtist&${ITUNES_LOCALE}&limit=1&term=${encodeURIComponent(name)}`;
+    const url = `https://itunes.apple.com/search?entity=musicArtist&${this.locale}&limit=1&term=${encodeURIComponent(name)}`;
     const body = await itunesFetch(url);
     await sleep(this.delayMs);
 
@@ -71,7 +76,7 @@ export class ITunesProvider {
     limit = 100,
     dedupeByTitle = true
   ): Promise<IngestionAlbum[]> {
-    const url = `https://itunes.apple.com/lookup?id=${artistId}&entity=album&${ITUNES_LOCALE}&limit=${limit}`;
+    const url = `https://itunes.apple.com/lookup?id=${artistId}&entity=album&${this.locale}&limit=${limit}`;
     const body = await itunesFetch(url);
     await sleep(this.delayMs);
 
@@ -133,7 +138,7 @@ export class ITunesProvider {
     albumTitle: string,
     genreKey: string
   ): Promise<IngestionTrack[]> {
-    const url = `https://itunes.apple.com/lookup?id=${collectionId}&entity=song&${ITUNES_LOCALE}&limit=200`;
+    const url = `https://itunes.apple.com/lookup?id=${collectionId}&entity=song&${this.locale}&limit=200`;
     const body = await itunesFetch(url);
     await sleep(this.delayMs);
 
@@ -158,7 +163,7 @@ export class ITunesProvider {
         explicit: r.trackExplicitness === 'explicit',
         trackNumber: r.trackNumber,
         isrc: r.isrc,
-        language: 'English',
+        language: this.language,
       };
     });
   }
@@ -174,7 +179,7 @@ export class ITunesProvider {
     const chunkSize = 50;
     for (let i = 0; i < collectionIds.length; i += chunkSize) {
       const chunk = collectionIds.slice(i, i + chunkSize);
-      const url = `https://itunes.apple.com/lookup?id=${chunk.join(',')}&entity=song&${ITUNES_LOCALE}&limit=200`;
+      const url = `https://itunes.apple.com/lookup?id=${chunk.join(',')}&entity=song&${this.locale}&limit=200`;
       const body = await itunesFetch(url);
       await sleep(this.delayMs);
 
@@ -200,7 +205,7 @@ export class ITunesProvider {
           explicit: r.trackExplicitness === 'explicit',
           trackNumber: r.trackNumber,
           isrc: r.isrc,
-          language: 'English',
+          language: this.language,
         });
       }
     }
@@ -209,7 +214,7 @@ export class ITunesProvider {
   }
 
   async searchTracksByQuery(query: string, limit = 10): Promise<IngestionTrack[]> {
-    const url = `https://itunes.apple.com/search?media=music&entity=song&${ITUNES_LOCALE}&limit=${limit}&term=${encodeURIComponent(query)}`;
+    const url = `https://itunes.apple.com/search?media=music&entity=song&${this.locale}&limit=${limit}&term=${encodeURIComponent(query)}`;
     const body = await itunesFetch(url);
     await sleep(this.delayMs);
 
@@ -225,7 +230,7 @@ export class ITunesProvider {
       genreKey: (r.primaryGenreName || 'pop').toLowerCase(),
       explicit: r.trackExplicitness === 'explicit',
       trackNumber: r.trackNumber,
-      language: 'English',
+      language: this.language,
     }));
   }
 }

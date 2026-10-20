@@ -42,6 +42,7 @@ export interface IngestionOptions {
   testArtistLimit?: number;
   genres?: string[];
   dryRun?: boolean;
+  language?: 'English' | 'Hindi';
 }
 
 export interface IngestionReport {

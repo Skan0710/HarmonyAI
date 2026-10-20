@@ -1,7 +1,7 @@
 import { supabase } from '../../config/supabase.js';
-import { ITunesProvider } from '../providers/itunesProvider.js';
+import { ITunesProvider, ITUNES_LOCALE_IN, ITUNES_LOCALE_US } from '../providers/itunesProvider.js';
 import { MusicBrainzProvider } from '../providers/musicbrainzProvider.js';
-import { isEnglishTrack } from '../filters/englishFilter.js';
+import { isEnglishTrack, isHindiTrack } from '../filters/englishFilter.js';
 import {
   CatalogDeduplicationService,
   ExistingSongRecord,
@@ -45,11 +45,13 @@ const GENRE_MAPPINGS: Record<string, string> = {
 
 export class CatalogIngestionService {
   private itunes: ITunesProvider;
+  private itunesHindi: ITunesProvider;
   private musicbrainz: MusicBrainzProvider;
   private genreMap: Map<string, string> = new Map(); // key/slug -> uuid
 
   constructor(delayMs = 150) {
-    this.itunes = new ITunesProvider(delayMs);
+    this.itunes = new ITunesProvider(delayMs, ITUNES_LOCALE_US, 'English');
+    this.itunesHindi = new ITunesProvider(delayMs, ITUNES_LOCALE_IN, 'Hindi');
     this.musicbrainz = new MusicBrainzProvider();
   }
 
@@ -126,7 +128,8 @@ export class CatalogIngestionService {
   async findOrCreateArtist(
     name: string,
     genreKey: string,
-    dryRun = false
+    dryRun = false,
+    itunes: ITunesProvider = this.itunes
   ): Promise<{ artistId: string; isNew: boolean } | null> {
     const trimmed = name.trim();
     const { data: existing } = await supabase
@@ -145,9 +148,9 @@ export class CatalogIngestionService {
     }
 
     // Resolve artist from iTunes to get real image
-    const itunesInfo = await this.itunes.searchArtist(trimmed);
+    const itunesInfo = await itunes.searchArtist(trimmed);
     const itunesAlbums = itunesInfo
-      ? await this.itunes.fetchArtistAlbums(itunesInfo.artistId, trimmed, 1)
+      ? await itunes.fetchArtistAlbums(itunesInfo.artistId, trimmed, 1)
       : [];
     const image = itunesAlbums[0]?.coverImage || '';
 
@@ -247,20 +250,23 @@ export class CatalogIngestionService {
     duplicatesSkipped: number;
     filteredCount: number;
   }> {
-    const { dryRun = false } = options;
+    const { dryRun = false, language = 'English' } = options;
+    const isHindi = language === 'Hindi';
+    const itunes = isHindi ? this.itunesHindi : this.itunes;
+    const trackFilter = isHindi ? isHindiTrack : isEnglishTrack;
     let songsAdded = 0;
     let albumsAdded = 0;
     let duplicatesSkipped = 0;
     let filteredCount = 0;
 
     // 1. Resolve artist in iTunes
-    const itunesArtist = await this.itunes.searchArtist(artistName);
+    const itunesArtist = await itunes.searchArtist(artistName);
     if (!itunesArtist) {
       return { songsAdded: 0, albumsAdded: 0, duplicatesSkipped: 0, filteredCount: 0 };
     }
 
     // 2. Find or create artist in Supabase
-    const artistRes = await this.findOrCreateArtist(artistName, genreKey, dryRun);
+    const artistRes = await this.findOrCreateArtist(artistName, genreKey, dryRun, itunes);
     if (!artistRes) return { songsAdded: 0, albumsAdded: 0, duplicatesSkipped: 0, filteredCount: 0 };
     const artistId = artistRes.artistId;
 
@@ -312,7 +318,7 @@ export class CatalogIngestionService {
 
     // 4. Fetch artist's albums from iTunes
     const albumLimit = isFullDiscography ? 200 : 60;
-    const itunesAlbums = await this.itunes.fetchArtistAlbums(
+    const itunesAlbums = await itunes.fetchArtistAlbums(
       itunesArtist.artistId,
       artistName,
       albumLimit,
@@ -325,7 +331,7 @@ export class CatalogIngestionService {
 
     // Fast batch fetch: retrieve tracks across ALL selected albums in ONE single multi-ID lookup call!
     const collectionIds = selectedAlbums.map((a) => a.itunesCollectionId).filter((id): id is number => Boolean(id));
-    const batchTracksMap = await this.itunes.fetchBatchAlbumsTracks(collectionIds, artistName, genreKey);
+    const batchTracksMap = await itunes.fetchBatchAlbumsTracks(collectionIds, artistName, genreKey);
 
     let audioIdx = 0;
     const pendingSongs: any[] = [];
@@ -344,7 +350,7 @@ export class CatalogIngestionService {
 
       for (const track of tracks) {
         // English and quality gatekeeper
-        const filterRes = isEnglishTrack(track);
+        const filterRes = trackFilter(track);
         if (!filterRes.valid) {
           filteredCount++;
           continue;
@@ -389,8 +395,8 @@ export class CatalogIngestionService {
             acousticness: defaults.acousticness,
             instrumentalness: defaults.instrumentalness,
           },
-          tags: [genreKey.toLowerCase(), 'english-catalog'],
-          language: 'English',
+          tags: [genreKey.toLowerCase(), isHindi ? 'hindi-catalog' : 'english-catalog'],
+          language,
           explicit: Boolean(track.explicit),
           lyrics: '',
           is_published: true,

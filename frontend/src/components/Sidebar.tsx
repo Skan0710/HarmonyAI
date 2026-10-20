@@ -47,7 +47,7 @@ const sections: NavSection[] = [
   {
     title: 'Listen',
     entries: [
-      { to: '/', label: 'Home', icon: Home, end: true },
+      { to: '/home', label: 'Home', icon: Home, end: true },
       { to: '/discover', label: 'Discover', icon: Compass },
       { to: '/search', label: 'Search', icon: Search },
       { to: '/genres', label: 'Browse Genres', icon: LayoutGrid },
