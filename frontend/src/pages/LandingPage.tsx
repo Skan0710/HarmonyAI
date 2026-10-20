@@ -41,6 +41,7 @@ import { searchGlobal, type GroupedSearchResults } from '../services/searchServi
 import { SearchSuggestionsDropdown } from '../components/SearchSuggestionsDropdown';
 import { useAuthStore } from '../store/useAuthStore';
 import type { Song } from '../types/music';
+import { useLenis } from '../hooks/useLenis';
 
 const getTimeGreeting = (): string => {
   const hour = new Date().getHours();
@@ -166,6 +167,7 @@ const AI_PROMPT_PREVIEWS = [
 ];
 
 export const LandingPage: React.FC = () => {
+  useLenis();
   const navigate = useNavigate();
   const { login, isLoading: authLoading } = useAuthStore();
 
@@ -260,7 +262,7 @@ export const LandingPage: React.FC = () => {
     const success = await login({ email: 'demo@harmonyai.com', password: 'password123' });
     if (success) {
       setIsAuthModalOpen(false);
-      navigate('/');
+      navigate('/home');
     } else {
       navigate('/login');
     }

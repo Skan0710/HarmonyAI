@@ -29,7 +29,7 @@ export const LoginPage: React.FC = () => {
 
   useEffect(() => {
     if (isAuthenticated) {
-      navigate('/', { replace: true });
+      navigate('/home', { replace: true });
     }
   }, [isAuthenticated, navigate]);
 
@@ -38,7 +38,7 @@ export const LoginPage: React.FC = () => {
     if (!email.trim() || !password) return;
     const success = await login({ email: email.trim(), password });
     if (success) {
-      navigate('/', { replace: true });
+      navigate('/home', { replace: true });
     }
   };
 
@@ -47,7 +47,7 @@ export const LoginPage: React.FC = () => {
     const demoPassword = 'password123';
     const success = await login({ email: demoEmail, password: demoPassword });
     if (success) {
-      navigate('/', { replace: true });
+      navigate('/home', { replace: true });
     } else {
       setEmail(demoEmail);
       setPassword(demoPassword);

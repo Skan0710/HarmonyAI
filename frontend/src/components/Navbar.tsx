@@ -101,7 +101,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onMenuClick }) => {
         <Menu size={20} />
       </button>
 
-      <Wordmark className="text-lg shrink-0" />
+      <Wordmark to="/home" className="text-lg shrink-0" />
 
       {isSearchPage ? (
         <div className="flex-1" />

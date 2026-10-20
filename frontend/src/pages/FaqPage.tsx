@@ -5,7 +5,8 @@ import { Seo } from '../components/Seo';
 import { PublicFooter } from '../components/PublicFooter';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { AnimatedLink } from '../components/ui/AnimatedLink';
-import { StickyMobileCta } from '../components/StickyMobileCta';
+import { StickyMobileCta } from '../components/StickyMobileCta';
+import { useLenis } from '../hooks/useLenis';
 
 const FAQS: { question: string; answer: string }[] = [
   {
@@ -47,6 +48,7 @@ const faqSchema = {
 };
 
 export const FaqPage: React.FC = () => {
+  useLenis();
   return (
     <div className="min-h-screen bg-surface-0 flex flex-col items-center p-4 pt-10 pb-20 sm:pb-4">
       <Seo
