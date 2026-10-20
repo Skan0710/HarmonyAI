@@ -20,7 +20,7 @@ export const RegisterPage: React.FC = () => {
 
   useEffect(() => {
     if (isAuthenticated && !justRegistered) {
-      navigate('/', { replace: true });
+      navigate('/home', { replace: true });
     }
   }, [isAuthenticated, justRegistered, navigate]);
 

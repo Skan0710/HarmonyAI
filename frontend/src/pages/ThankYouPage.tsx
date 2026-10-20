@@ -32,7 +32,7 @@ export const ThankYouPage: React.FC = () => {
           </p>
         </div>
 
-        <Button className="w-full" onClick={() => navigate('/')}>
+        <Button className="w-full" onClick={() => navigate('/home')}>
           Enter HarmonyAI
         </Button>
       </div>

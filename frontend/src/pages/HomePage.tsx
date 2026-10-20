@@ -141,7 +141,7 @@ export const HomePage: React.FC = () => {
       />
       {/* Hero — personalized statement, not a marketing banner */}
       <section className="relative overflow-hidden border-b border-border-subtle px-5 sm:px-8 lg:px-12 pt-10 pb-6">
-        <div className="relative max-w-2xl mx-auto">
+        <div className="relative w-full">
           <p className="text-xs font-medium text-text-tertiary uppercase tracking-[0.14em]">
             {getTimeGreeting()}, {user?.name?.split(' ')[0] || 'there'}
           </p>
@@ -150,7 +150,7 @@ export const HomePage: React.FC = () => {
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-            className="font-display text-2xl sm:text-3xl lg:text-4xl text-text-primary leading-snug mt-3"
+            className="font-display text-2xl sm:text-3xl lg:text-4xl text-text-primary leading-snug mt-3 text-balance"
           >
             {heroLine}
           </motion.h1>
@@ -231,11 +231,11 @@ export const HomePage: React.FC = () => {
               <Sparkles size={16} className="text-gold" strokeWidth={1.75} />
               Your taste is changing
             </h2>
-            <p className="font-display text-lg sm:text-xl text-text-primary leading-relaxed mt-3 max-w-2xl">
+            <p className="font-display text-lg sm:text-xl text-text-primary leading-relaxed mt-3 max-w-4xl">
               {evolution.recentChanges.summary}
             </p>
             {evolution.emergingTastes.hasEmergingPreferences && (
-              <p className="text-sm text-text-secondary mt-3 max-w-2xl">{evolution.emergingTastes.summary}</p>
+              <p className="text-sm text-text-secondary mt-3 max-w-4xl">{evolution.emergingTastes.summary}</p>
             )}
             <div className="flex flex-wrap items-center gap-2 mt-4">
               {evolution.emergingTastes.emergingGenres.slice(0, 5).map((g) => (

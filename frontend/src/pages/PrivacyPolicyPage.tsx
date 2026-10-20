@@ -2,7 +2,8 @@ import React from 'react';
 import { AudioLines } from 'lucide-react';
 import { Seo } from '../components/Seo';
 import { PublicFooter } from '../components/PublicFooter';
-import { Breadcrumbs } from '../components/Breadcrumbs';
+import { Breadcrumbs } from '../components/Breadcrumbs';
+import { useLenis } from '../hooks/useLenis';
 
 const SECTIONS: { heading: string; body: string }[] = [
   {
@@ -28,6 +29,7 @@ const SECTIONS: { heading: string; body: string }[] = [
 ];
 
 export const PrivacyPolicyPage: React.FC = () => {
+  useLenis();
   return (
     <div className="min-h-screen bg-surface-0 flex flex-col items-center p-4 pt-10">
       <Seo
