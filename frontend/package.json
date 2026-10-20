@@ -22,6 +22,7 @@
     "@react-three/postprocessing": "^3.1.1",
     "@supabase/supabase-js": "^2.116.0",
     "@tailwindcss/vite": "^4.3.3",
+    "@vercel/analytics": "^2.0.1",
     "cn": "^0.2.6",
     "dialkit": "^2.0.2",
     "framer-motion": "^13.2.0",
