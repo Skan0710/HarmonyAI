@@ -1020,6 +1020,7 @@ export type Database = {
           created_at: string | null
           discord_id: string | null
           email: string
+          email_verified: boolean
           google_id: string | null
           id: string
           name: string
@@ -1027,12 +1028,15 @@ export type Database = {
           profile_picture: string | null
           role: string
           updated_at: string | null
+          verification_code_hash: string | null
+          verification_expires_at: string | null
         }
         Insert: {
           clerk_id?: string | null
           created_at?: string | null
           discord_id?: string | null
           email: string
+          email_verified?: boolean
           google_id?: string | null
           id?: string
           name: string
@@ -1040,12 +1044,15 @@ export type Database = {
           profile_picture?: string | null
           role?: string
           updated_at?: string | null
+          verification_code_hash?: string | null
+          verification_expires_at?: string | null
         }
         Update: {
           clerk_id?: string | null
           created_at?: string | null
           discord_id?: string | null
           email?: string
+          email_verified?: boolean
           google_id?: string | null
           id?: string
           name?: string
@@ -1053,6 +1060,8 @@ export type Database = {
           profile_picture?: string | null
           role?: string
           updated_at?: string | null
+          verification_code_hash?: string | null
+          verification_expires_at?: string | null
         }
         Relationships: []
       }

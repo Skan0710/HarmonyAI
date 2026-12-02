@@ -8,6 +8,7 @@ export type OAuthProvider = 'google' | 'discord';
 export interface OAuthProfile {
   providerId: string;
   email: string | null;
+  emailVerified: boolean;
   name: string;
   profilePicture?: string;
 }
@@ -116,12 +117,14 @@ async function fetchGoogleProfile(accessToken: string): Promise<OAuthProfile | n
     const data = (await response.json()) as {
       sub: string;
       email?: string;
+      email_verified?: boolean;
       name?: string;
       picture?: string;
     };
     return {
       providerId: data.sub,
       email: data.email || null,
+      emailVerified: Boolean(data.email_verified),
       name: data.name || 'Google User',
       profilePicture: data.picture,
     };
@@ -139,6 +142,7 @@ async function fetchDiscordProfile(accessToken: string): Promise<OAuthProfile | 
     const data = (await response.json()) as {
       id: string;
       email?: string;
+      verified?: boolean;
       username?: string;
       global_name?: string;
       avatar?: string;
@@ -149,6 +153,7 @@ async function fetchDiscordProfile(accessToken: string): Promise<OAuthProfile | 
     return {
       providerId: data.id,
       email: data.email || null,
+      emailVerified: Boolean(data.verified),
       name: data.global_name || data.username || 'Discord User',
       profilePicture: avatarUrl,
     };
