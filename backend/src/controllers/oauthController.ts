@@ -131,6 +131,7 @@ const handleOAuthCallback = (provider: OAuthProvider) => async (req: Request, re
       provider,
       providerId: profile.providerId,
       email: profile.email,
+      emailVerified: profile.emailVerified,
       name: profile.name,
       profilePicture: profile.profilePicture,
     });

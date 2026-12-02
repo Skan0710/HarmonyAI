@@ -29,6 +29,7 @@ export const controllerWrapper = (
       res.status(error.statusCode).json({
         success: false,
         message: error.message,
+        ...(error.errorCode ? { code: error.errorCode } : {}),
       });
       return;
     }

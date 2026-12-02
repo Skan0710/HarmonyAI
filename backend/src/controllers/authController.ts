@@ -3,8 +3,10 @@ import { AuthService } from '../services/authService.js';
 import { controllerWrapper, ControllerError } from '../utils/controllerHelpers.js';
 import { setAuthCookie, clearAuthCookie } from '../utils/authCookie.js';
 import { isValidHttpUrl } from '../utils/validators.js';
+import { validateEmailDeliverability } from '../utils/emailValidator.js';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const OTP_REGEX = /^\d{6}$/;
 
 export const register = controllerWrapper(async (req: Request, res: Response) => {
   const { name, email, password, profilePicture } = req.body;
@@ -25,19 +27,60 @@ export const register = controllerWrapper(async (req: Request, res: Response) =>
     throw new ControllerError(400, 'profilePicture must be a valid http(s) URL');
   }
 
+  const normalizedEmail = email.trim().toLowerCase();
+  const emailIssue = await validateEmailDeliverability(normalizedEmail);
+  if (emailIssue) {
+    throw new ControllerError(400, emailIssue);
+  }
+
   const result = await AuthService.register({
     name: name.trim(),
-    email: email.trim().toLowerCase(),
+    email: normalizedEmail,
     password,
     profilePicture,
   });
 
-  setAuthCookie(res, result.token);
-
   res.status(201).json({
     success: true,
-    message: 'User registered successfully',
+    message: 'Verification code sent to your email',
+    data: result,
+  });
+});
+
+export const verifyEmail = controllerWrapper(async (req: Request, res: Response) => {
+  const { email, code } = req.body;
+
+  if (!email || typeof email !== 'string' || !EMAIL_REGEX.test(email.trim())) {
+    throw new ControllerError(400, 'A valid email address is required');
+  }
+
+  if (!code || typeof code !== 'string' || !OTP_REGEX.test(code.trim())) {
+    throw new ControllerError(400, 'Please enter the 6-digit verification code');
+  }
+
+  const result = await AuthService.verifyEmail(email.trim().toLowerCase(), code.trim());
+
+  setAuthCookie(res, result.token);
+
+  res.status(200).json({
+    success: true,
+    message: 'Email verified successfully',
     data: { user: result.user, token: result.token },
+  });
+});
+
+export const resendVerification = controllerWrapper(async (req: Request, res: Response) => {
+  const { email } = req.body;
+
+  if (!email || typeof email !== 'string' || !EMAIL_REGEX.test(email.trim())) {
+    throw new ControllerError(400, 'A valid email address is required');
+  }
+
+  await AuthService.resendVerification(email.trim().toLowerCase());
+
+  res.status(200).json({
+    success: true,
+    message: 'A new verification code has been sent to your email',
   });
 });
 
