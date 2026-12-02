@@ -8,9 +8,20 @@ import { Seo } from '../components/Seo';
 import { PublicFooter } from '../components/PublicFooter';
 import { Testimonials } from '../components/Testimonials';
 import { OAuthButtons } from '../components/OAuthButtons';
+import { EmailVerificationForm } from '../components/EmailVerificationForm';
 
 export const RegisterPage: React.FC = () => {
-  const { isAuthenticated, isInitializing, register, isLoading, error } = useAuth();
+  const {
+    isAuthenticated,
+    isInitializing,
+    register,
+    verifyEmail,
+    resendVerification,
+    clearPendingVerification,
+    pendingVerificationEmail,
+    isLoading,
+    error,
+  } = useAuth();
   const navigate = useNavigate();
 
   const [name, setName] = useState('');
@@ -27,7 +38,12 @@ export const RegisterPage: React.FC = () => {
   const handleStandardRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !email.trim() || !password) return;
-    const success = await register({ name: name.trim(), email: email.trim(), password });
+    await register({ name: name.trim(), email: email.trim(), password });
+  };
+
+  const handleVerifyCode = async (code: string) => {
+    if (!pendingVerificationEmail) return;
+    const success = await verifyEmail(pendingVerificationEmail, code);
     if (success) {
       setJustRegistered(true);
       navigate('/thank-you', { replace: true });
@@ -60,82 +76,95 @@ export const RegisterPage: React.FC = () => {
       </div>
 
       <div className="w-full max-w-md bg-surface-1 border border-border-subtle rounded-[var(--radius-lg)] p-6 sm:p-8 space-y-6">
-        <div className="text-center">
-          <h2 className="text-xl font-semibold text-text-primary font-body">Create account</h2>
-          <p className="text-xs text-text-tertiary mt-1">Join HarmonyAI today</p>
-        </div>
+        {pendingVerificationEmail ? (
+          <EmailVerificationForm
+            email={pendingVerificationEmail}
+            isLoading={isLoading}
+            error={error}
+            onVerify={handleVerifyCode}
+            onResend={() => resendVerification(pendingVerificationEmail)}
+            onBack={clearPendingVerification}
+          />
+        ) : (
+          <>
+            <div className="text-center">
+              <h2 className="text-xl font-semibold text-text-primary font-body">Create account</h2>
+              <p className="text-xs text-text-tertiary mt-1">Join HarmonyAI today</p>
+            </div>
 
-        {error && (
-          <div className="p-3 bg-danger-wash rounded-[var(--radius-sm)] text-danger text-xs">{error}</div>
-        )}
-
-        <OAuthButtons />
-
-        <div className="relative flex py-1 items-center">
-          <div className="flex-grow border-t border-border-subtle"></div>
-          <span className="flex-shrink mx-3 text-text-tertiary text-2xs">OR</span>
-          <div className="flex-grow border-t border-border-subtle"></div>
-        </div>
-
-        <form onSubmit={handleStandardRegister} className="space-y-4">
-          <div>
-            <label className="block text-xs font-medium text-text-secondary mb-1.5">Full Name</label>
-            <input
-              type="text"
-              required
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Alex Mercer"
-              autoComplete="name"
-              className="w-full px-3.5 py-2.5 bg-surface-2 border border-transparent rounded-[var(--radius-sm)] text-text-primary text-sm focus:outline-none focus:border-border-strong placeholder-text-tertiary transition-colors"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-medium text-text-secondary mb-1.5">Email Address</label>
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
-              autoComplete="email"
-              className="w-full px-3.5 py-2.5 bg-surface-2 border border-transparent rounded-[var(--radius-sm)] text-text-primary text-sm focus:outline-none focus:border-border-strong placeholder-text-tertiary transition-colors"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-medium text-text-secondary mb-1.5">Password</label>
-            <input
-              type="password"
-              required
-              minLength={6}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="•••••••• (min 6 characters)"
-              autoComplete="new-password"
-              className="w-full px-3.5 py-2.5 bg-surface-2 border border-transparent rounded-[var(--radius-sm)] text-text-primary text-sm focus:outline-none focus:border-border-strong placeholder-text-tertiary transition-colors"
-            />
-          </div>
-
-          <Button type="submit" disabled={isLoading} className="w-full">
-            {isLoading ? (
-              <>
-                <div className="w-4 h-4 border-2 border-text-on-accent/30 border-t-text-on-accent rounded-full animate-spin" />
-                <span>Creating Account…</span>
-              </>
-            ) : (
-              <span>Create Account</span>
+            {error && (
+              <div className="p-3 bg-danger-wash rounded-[var(--radius-sm)] text-danger text-xs">{error}</div>
             )}
-          </Button>
-        </form>
 
-        <div className="text-center text-xs text-text-tertiary">
-          Already have an account?{' '}
-          <AnimatedLink to="/login" showArrow={false} className="text-accent hover:text-accent-strong font-medium">
-            Sign in
-          </AnimatedLink>
-        </div>
+            <OAuthButtons />
+
+            <div className="relative flex py-1 items-center">
+              <div className="flex-grow border-t border-border-subtle"></div>
+              <span className="flex-shrink mx-3 text-text-tertiary text-2xs">OR</span>
+              <div className="flex-grow border-t border-border-subtle"></div>
+            </div>
+
+            <form onSubmit={handleStandardRegister} className="space-y-4">
+              <div>
+                <label className="block text-xs font-medium text-text-secondary mb-1.5">Full Name</label>
+                <input
+                  type="text"
+                  required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Alex Mercer"
+                  autoComplete="name"
+                  className="w-full px-3.5 py-2.5 bg-surface-2 border border-transparent rounded-[var(--radius-sm)] text-text-primary text-sm focus:outline-none focus:border-border-strong placeholder-text-tertiary transition-colors"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-text-secondary mb-1.5">Email Address</label>
+                <input
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@example.com"
+                  autoComplete="email"
+                  className="w-full px-3.5 py-2.5 bg-surface-2 border border-transparent rounded-[var(--radius-sm)] text-text-primary text-sm focus:outline-none focus:border-border-strong placeholder-text-tertiary transition-colors"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-text-secondary mb-1.5">Password</label>
+                <input
+                  type="password"
+                  required
+                  minLength={8}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="•••••••• (min 8 characters)"
+                  autoComplete="new-password"
+                  className="w-full px-3.5 py-2.5 bg-surface-2 border border-transparent rounded-[var(--radius-sm)] text-text-primary text-sm focus:outline-none focus:border-border-strong placeholder-text-tertiary transition-colors"
+                />
+              </div>
+
+              <Button type="submit" disabled={isLoading} className="w-full">
+                {isLoading ? (
+                  <>
+                    <div className="w-4 h-4 border-2 border-text-on-accent/30 border-t-text-on-accent rounded-full animate-spin" />
+                    <span>Creating Account…</span>
+                  </>
+                ) : (
+                  <span>Create Account</span>
+                )}
+              </Button>
+            </form>
+
+            <div className="text-center text-xs text-text-tertiary">
+              Already have an account?{' '}
+              <AnimatedLink to="/login" showArrow={false} className="text-accent hover:text-accent-strong font-medium">
+                Sign in
+              </AnimatedLink>
+            </div>
+          </>
+        )}
       </div>
 
       <Testimonials />

@@ -9,9 +9,20 @@ import { Seo } from '../components/Seo';
 import { PublicFooter } from '../components/PublicFooter';
 import { StickyMobileCta } from '../components/StickyMobileCta';
 import { OAuthButtons } from '../components/OAuthButtons';
+import { EmailVerificationForm } from '../components/EmailVerificationForm';
 
 export const LoginPage: React.FC = () => {
-  const { isAuthenticated, isInitializing, login, isLoading, error } = useAuth();
+  const {
+    isAuthenticated,
+    isInitializing,
+    login,
+    verifyEmail,
+    resendVerification,
+    clearPendingVerification,
+    pendingVerificationEmail,
+    isLoading,
+    error,
+  } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
@@ -80,81 +91,99 @@ export const LoginPage: React.FC = () => {
       </div>
 
       <div className="w-full max-w-md bg-surface-1 border border-border-subtle rounded-[var(--radius-lg)] p-6 sm:p-8 space-y-6">
-        <div className="text-center">
-          <h2 className="text-xl font-semibold text-text-primary font-body">Welcome back</h2>
-          <p className="text-xs text-text-tertiary mt-1">Enter your credentials to continue</p>
-        </div>
+        {pendingVerificationEmail ? (
+          <EmailVerificationForm
+            email={pendingVerificationEmail}
+            isLoading={isLoading}
+            error={error}
+            onVerify={async (code) => {
+              const success = await verifyEmail(pendingVerificationEmail, code);
+              if (success) {
+                navigate('/home', { replace: true });
+              }
+            }}
+            onResend={() => resendVerification(pendingVerificationEmail)}
+            onBack={clearPendingVerification}
+          />
+        ) : (
+          <>
+            <div className="text-center">
+              <h2 className="text-xl font-semibold text-text-primary font-body">Welcome back</h2>
+              <p className="text-xs text-text-tertiary mt-1">Enter your credentials to continue</p>
+            </div>
 
-        {(error || oauthErrorMessage) && (
-          <div className="p-3 bg-danger-wash rounded-[var(--radius-sm)] text-danger text-xs">
-            {error || oauthErrorMessage}
-          </div>
-        )}
-
-        <OAuthButtons />
-
-        <div className="relative flex py-1 items-center">
-          <div className="flex-grow border-t border-border-subtle"></div>
-          <span className="flex-shrink mx-3 text-text-tertiary text-2xs">OR</span>
-          <div className="flex-grow border-t border-border-subtle"></div>
-        </div>
-
-        <form onSubmit={handleStandardLogin} className="space-y-4">
-          <div>
-            <label className="block text-xs font-medium text-text-secondary mb-1.5">Email Address</label>
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
-              autoComplete="email"
-              className="w-full px-3.5 py-2.5 bg-surface-2 border border-transparent rounded-[var(--radius-sm)] text-text-primary text-sm focus:outline-none focus:border-border-strong placeholder-text-tertiary transition-colors"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-medium text-text-secondary mb-1.5">Password</label>
-            <input
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
-              autoComplete="current-password"
-              className="w-full px-3.5 py-2.5 bg-surface-2 border border-transparent rounded-[var(--radius-sm)] text-text-primary text-sm focus:outline-none focus:border-border-strong placeholder-text-tertiary transition-colors"
-            />
-          </div>
-
-          <Button type="submit" disabled={isLoading} className="w-full">
-            {isLoading ? (
-              <>
-                <div className="w-4 h-4 border-2 border-text-on-accent/30 border-t-text-on-accent rounded-full animate-spin" />
-                <span>Signing in…</span>
-              </>
-            ) : (
-              <span>Sign In</span>
+            {(error || oauthErrorMessage) && (
+              <div className="p-3 bg-danger-wash rounded-[var(--radius-sm)] text-danger text-xs">
+                {error || oauthErrorMessage}
+              </div>
             )}
-          </Button>
-        </form>
 
-        <div className="relative flex py-1 items-center">
-          <div className="flex-grow border-t border-border-subtle"></div>
-          <span className="flex-shrink mx-3 text-text-tertiary text-2xs">OR</span>
-          <div className="flex-grow border-t border-border-subtle"></div>
-        </div>
+            <OAuthButtons />
 
-        <AnimatedButton type="button" onClick={handleDemoLogin} disabled={isLoading} className="w-full">
-          <Zap size={13} className="text-gold" />
-          Quick Demo Login
-        </AnimatedButton>
+            <div className="relative flex py-1 items-center">
+              <div className="flex-grow border-t border-border-subtle"></div>
+              <span className="flex-shrink mx-3 text-text-tertiary text-2xs">OR</span>
+              <div className="flex-grow border-t border-border-subtle"></div>
+            </div>
 
-        <div className="text-center text-xs text-text-tertiary">
-          Don't have an account?{' '}
-          <AnimatedLink to="/register" showArrow={false} className="text-accent hover:text-accent-strong font-medium">
-            Sign up
-          </AnimatedLink>
-        </div>
+            <form onSubmit={handleStandardLogin} className="space-y-4">
+              <div>
+                <label className="block text-xs font-medium text-text-secondary mb-1.5">Email Address</label>
+                <input
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@example.com"
+                  autoComplete="email"
+                  className="w-full px-3.5 py-2.5 bg-surface-2 border border-transparent rounded-[var(--radius-sm)] text-text-primary text-sm focus:outline-none focus:border-border-strong placeholder-text-tertiary transition-colors"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-text-secondary mb-1.5">Password</label>
+                <input
+                  type="password"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  autoComplete="current-password"
+                  className="w-full px-3.5 py-2.5 bg-surface-2 border border-transparent rounded-[var(--radius-sm)] text-text-primary text-sm focus:outline-none focus:border-border-strong placeholder-text-tertiary transition-colors"
+                />
+              </div>
+
+              <Button type="submit" disabled={isLoading} className="w-full">
+                {isLoading ? (
+                  <>
+                    <div className="w-4 h-4 border-2 border-text-on-accent/30 border-t-text-on-accent rounded-full animate-spin" />
+                    <span>Signing in…</span>
+                  </>
+                ) : (
+                  <span>Sign In</span>
+                )}
+              </Button>
+            </form>
+
+            <div className="relative flex py-1 items-center">
+              <div className="flex-grow border-t border-border-subtle"></div>
+              <span className="flex-shrink mx-3 text-text-tertiary text-2xs">OR</span>
+              <div className="flex-grow border-t border-border-subtle"></div>
+            </div>
+
+            <AnimatedButton type="button" onClick={handleDemoLogin} disabled={isLoading} className="w-full">
+              <Zap size={13} className="text-gold" />
+              Quick Demo Login
+            </AnimatedButton>
+
+            <div className="text-center text-xs text-text-tertiary">
+              Don't have an account?{' '}
+              <AnimatedLink to="/register" showArrow={false} className="text-accent hover:text-accent-strong font-medium">
+                Sign up
+              </AnimatedLink>
+            </div>
+          </>
+        )}
       </div>
       <PublicFooter />
       <StickyMobileCta />
