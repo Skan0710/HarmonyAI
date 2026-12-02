@@ -13,8 +13,10 @@ export interface User {
 interface AuthResponseData {
   success: boolean;
   data: {
-    user: User;
+    user?: User;
     token?: string;
+    requiresVerification?: boolean;
+    email?: string;
   };
 }
 
@@ -36,8 +38,12 @@ interface AuthState {
   isLoading: boolean;
   isInitializing: boolean;
   error: string | null;
+  pendingVerificationEmail: string | null;
   login: (credentials: { email: string; password?: string }) => Promise<boolean>;
   register: (userData: { name: string; email: string; password?: string }) => Promise<boolean>;
+  verifyEmail: (email: string, code: string) => Promise<boolean>;
+  resendVerification: (email: string) => Promise<boolean>;
+  clearPendingVerification: () => void;
   logout: () => Promise<void>;
   fetchCurrentUser: () => Promise<void>;
   updateUser: (partial: Partial<User>) => void;
@@ -50,6 +56,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   isLoading: false,
   isInitializing: true,
   error: null,
+  pendingVerificationEmail: null,
 
   login: async (credentials) => {
     set({ isLoading: true, error: null });
@@ -58,11 +65,13 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       body: JSON.stringify(credentials),
     });
 
-    if (response.error || !response.data?.data) {
+    if (response.error || !response.data?.data?.user) {
+      const needsVerification = response.status === 403 && response.code === 'EMAIL_NOT_VERIFIED';
       set({
         isLoading: false,
         error: response.error || 'Failed to authenticate.',
         isAuthenticated: false,
+        pendingVerificationEmail: needsVerification ? credentials.email.trim().toLowerCase() : null,
       });
       return false;
     }
@@ -78,6 +87,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       isLoading: false,
       isInitializing: false,
       error: null,
+      pendingVerificationEmail: null,
     });
     return true;
   },
@@ -98,6 +108,47 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       return false;
     }
 
+    if (response.data.data.requiresVerification) {
+      set({
+        isLoading: false,
+        error: null,
+        isAuthenticated: false,
+        pendingVerificationEmail: response.data.data.email || userData.email.trim().toLowerCase(),
+      });
+      return true;
+    }
+
+    const { user, token } = response.data.data;
+    if (token) {
+      localStorage.setItem('harmonyai_token', token);
+    }
+
+    set({
+      user: user || null,
+      isAuthenticated: Boolean(user),
+      isLoading: false,
+      isInitializing: false,
+      error: null,
+      pendingVerificationEmail: null,
+    });
+    return true;
+  },
+
+  verifyEmail: async (email, code) => {
+    set({ isLoading: true, error: null });
+    const response = await apiClient<AuthResponseData>('/auth/verify-email', {
+      method: 'POST',
+      body: JSON.stringify({ email, code }),
+    });
+
+    if (response.error || !response.data?.data?.user) {
+      set({
+        isLoading: false,
+        error: response.error || 'Verification failed.',
+      });
+      return false;
+    }
+
     const { user, token } = response.data.data;
     if (token) {
       localStorage.setItem('harmonyai_token', token);
@@ -109,9 +160,31 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       isLoading: false,
       isInitializing: false,
       error: null,
+      pendingVerificationEmail: null,
     });
     return true;
   },
+
+  resendVerification: async (email) => {
+    set({ isLoading: true, error: null });
+    const response = await apiClient<{ success: boolean; message?: string }>('/auth/resend-verification', {
+      method: 'POST',
+      body: JSON.stringify({ email }),
+    });
+
+    if (response.error) {
+      set({
+        isLoading: false,
+        error: response.error || 'Failed to resend verification code.',
+      });
+      return false;
+    }
+
+    set({ isLoading: false, error: null });
+    return true;
+  },
+
+  clearPendingVerification: () => set({ pendingVerificationEmail: null, error: null }),
 
   logout: async () => {
     localStorage.removeItem('harmonyai_token');
