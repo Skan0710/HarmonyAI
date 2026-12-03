@@ -84,6 +84,44 @@ export const resendVerification = controllerWrapper(async (req: Request, res: Re
   });
 });
 
+export const forgotPassword = controllerWrapper(async (req: Request, res: Response) => {
+  const { email } = req.body;
+
+  if (!email || typeof email !== 'string' || !EMAIL_REGEX.test(email.trim())) {
+    throw new ControllerError(400, 'A valid email address is required');
+  }
+
+  await AuthService.requestPasswordReset(email.trim().toLowerCase());
+
+  res.status(200).json({
+    success: true,
+    message: 'If an account exists for that email, a password reset code has been sent.',
+  });
+});
+
+export const resetPassword = controllerWrapper(async (req: Request, res: Response) => {
+  const { email, code, newPassword } = req.body;
+
+  if (!email || typeof email !== 'string' || !EMAIL_REGEX.test(email.trim())) {
+    throw new ControllerError(400, 'A valid email address is required');
+  }
+
+  if (!code || typeof code !== 'string' || !OTP_REGEX.test(code.trim())) {
+    throw new ControllerError(400, 'Please enter the 6-digit reset code');
+  }
+
+  if (!newPassword || typeof newPassword !== 'string' || newPassword.length < 8) {
+    throw new ControllerError(400, 'New password must be at least 8 characters long');
+  }
+
+  await AuthService.resetPassword(email.trim().toLowerCase(), code.trim(), newPassword);
+
+  res.status(200).json({
+    success: true,
+    message: 'Password reset successfully. You can now sign in.',
+  });
+});
+
 export const login = controllerWrapper(async (req: Request, res: Response) => {
   const { email, password } = req.body;
 

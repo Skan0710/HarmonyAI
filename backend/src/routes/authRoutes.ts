@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
-import { register, login, getMe, logout, verifyEmail, resendVerification } from '../controllers/authController.js';
+import { register, login, getMe, logout, verifyEmail, resendVerification, forgotPassword, resetPassword } from '../controllers/authController.js';
 import { googleAuthStart, googleAuthCallback, discordAuthStart, discordAuthCallback } from '../controllers/oauthController.js';
 import { protect } from '../middlewares/authMiddleware.js';
 
@@ -43,6 +43,8 @@ const resendLimiter = rateLimit({
 router.post('/register', registerLimiter, register);
 router.post('/verify-email', verifyLimiter, verifyEmail);
 router.post('/resend-verification', resendLimiter, resendVerification);
+router.post('/forgot-password', resendLimiter, forgotPassword);
+router.post('/reset-password', verifyLimiter, resetPassword);
 router.post('/login', loginLimiter, login);
 router.post('/logout', logout);
 router.get('/me', protect, getMe);

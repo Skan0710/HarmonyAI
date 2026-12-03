@@ -2,7 +2,7 @@ import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
 import { supabase } from '../config/supabase.js';
 import { generateToken } from '../utils/jwt.js';
-import { sendVerificationEmail } from './emailService.js';
+import { sendPasswordResetEmail, sendVerificationEmail } from './emailService.js';
 
 export interface RegisterInput {
   name: string;
@@ -31,6 +31,7 @@ export interface OAuthLoginInput {
 }
 
 const VERIFICATION_CODE_TTL_MINUTES = 15;
+const MAX_OTP_ATTEMPTS = 5;
 
 function generateVerificationCode(): { code: string; codeHash: string; expiresAt: string } {
   const code = crypto.randomInt(100000, 1000000).toString();
@@ -118,6 +119,7 @@ export class AuthService {
           profile_picture: profilePicture || '',
           verification_code_hash: codeHash,
           verification_expires_at: expiresAt,
+          verification_attempts: 0,
           updated_at: new Date().toISOString(),
         })
         .eq('id', existingUser.id);
@@ -134,6 +136,7 @@ export class AuthService {
         email_verified: false,
         verification_code_hash: codeHash,
         verification_expires_at: expiresAt,
+        verification_attempts: 0,
       });
 
       if (insertError) {
@@ -194,7 +197,31 @@ export class AuthService {
     );
 
     if (!isMatch) {
-      const err = new Error('Invalid verification code.');
+      const nextAttempts = (user.verification_attempts ?? 0) + 1;
+      const lockedOut = nextAttempts >= MAX_OTP_ATTEMPTS;
+
+      await supabase
+        .from('users')
+        .update(
+          lockedOut
+            ? {
+                verification_code_hash: null,
+                verification_expires_at: null,
+                verification_attempts: 0,
+                updated_at: new Date().toISOString(),
+              }
+            : {
+                verification_attempts: nextAttempts,
+                updated_at: new Date().toISOString(),
+              }
+        )
+        .eq('id', user.id);
+
+      const err = new Error(
+        lockedOut
+          ? 'Too many invalid verification attempts. Please request a new code.'
+          : `Invalid verification code. ${MAX_OTP_ATTEMPTS - nextAttempts} attempt(s) remaining.`
+      );
       (err as Error & { statusCode?: number }).statusCode = 400;
       throw err;
     }
@@ -205,6 +232,7 @@ export class AuthService {
         email_verified: true,
         verification_code_hash: null,
         verification_expires_at: null,
+        verification_attempts: 0,
         updated_at: new Date().toISOString(),
       })
       .eq('id', user.id)
@@ -246,6 +274,7 @@ export class AuthService {
       .update({
         verification_code_hash: codeHash,
         verification_expires_at: expiresAt,
+        verification_attempts: 0,
         updated_at: new Date().toISOString(),
       })
       .eq('id', user.id);
@@ -260,6 +289,122 @@ export class AuthService {
       code,
       expiresInMinutes: VERIFICATION_CODE_TTL_MINUTES,
     });
+  }
+
+  static async requestPasswordReset(email: string): Promise<void> {
+    const normalizedEmail = email.toLowerCase().trim();
+
+    const { data: user, error } = await supabase
+      .from('users')
+      .select('id, name, email, email_verified')
+      .eq('email', normalizedEmail)
+      .maybeSingle();
+
+    // Return silently if account doesn't exist or isn't verified so callers
+    // cannot enumerate registered email addresses.
+    if (error || !user || !user.email_verified) {
+      return;
+    }
+
+    const { code, codeHash, expiresAt } = generateVerificationCode();
+
+    const { error: updateError } = await supabase
+      .from('users')
+      .update({
+        password_reset_code_hash: codeHash,
+        password_reset_expires_at: expiresAt,
+        password_reset_attempts: 0,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', user.id);
+
+    if (updateError) {
+      throw new Error(`Failed to create password reset code: ${updateError.message}`);
+    }
+
+    await sendPasswordResetEmail({
+      toEmail: user.email,
+      toName: user.name,
+      code,
+      expiresInMinutes: VERIFICATION_CODE_TTL_MINUTES,
+    });
+  }
+
+  static async resetPassword(email: string, code: string, newPassword: string): Promise<void> {
+    const normalizedEmail = email.toLowerCase().trim();
+
+    const { data: user, error } = await supabase
+      .from('users')
+      .select('id, email_verified, password_reset_code_hash, password_reset_expires_at, password_reset_attempts')
+      .eq('email', normalizedEmail)
+      .maybeSingle();
+
+    if (error || !user || !user.email_verified || !user.password_reset_code_hash || !user.password_reset_expires_at) {
+      const err = new Error('Invalid or expired password reset code.');
+      (err as Error & { statusCode?: number }).statusCode = 400;
+      throw err;
+    }
+
+    if (new Date(user.password_reset_expires_at).getTime() <= Date.now()) {
+      const err = new Error('Password reset code has expired. Please request a new one.');
+      (err as Error & { statusCode?: number }).statusCode = 400;
+      throw err;
+    }
+
+    const incomingHash = hashVerificationCode(code);
+    const isMatch = crypto.timingSafeEqual(
+      Buffer.from(incomingHash, 'hex'),
+      Buffer.from(user.password_reset_code_hash, 'hex')
+    );
+
+    if (!isMatch) {
+      const nextAttempts = (user.password_reset_attempts ?? 0) + 1;
+      const lockedOut = nextAttempts >= MAX_OTP_ATTEMPTS;
+
+      await supabase
+        .from('users')
+        .update(
+          lockedOut
+            ? {
+                password_reset_code_hash: null,
+                password_reset_expires_at: null,
+                password_reset_attempts: 0,
+                updated_at: new Date().toISOString(),
+              }
+            : {
+                password_reset_attempts: nextAttempts,
+                updated_at: new Date().toISOString(),
+              }
+        )
+        .eq('id', user.id);
+
+      const err = new Error(
+        lockedOut
+          ? 'Too many invalid reset attempts. Please request a new code.'
+          : `Invalid reset code. ${MAX_OTP_ATTEMPTS - nextAttempts} attempt(s) remaining.`
+      );
+      (err as Error & { statusCode?: number }).statusCode = 400;
+      throw err;
+    }
+
+    const passwordHash = await bcrypt.hash(newPassword, 10);
+
+    const { error: updateError } = await supabase
+      .from('users')
+      .update({
+        password_hash: passwordHash,
+        password_reset_code_hash: null,
+        password_reset_expires_at: null,
+        password_reset_attempts: 0,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', user.id);
+
+    if (updateError) {
+      throw new Error(`Password reset failed: ${updateError.message}`);
+    }
+
+    failedAttemptsByEmail.delete(normalizedEmail);
   }
 
   static async login(input: LoginInput): Promise<AuthResult> {
