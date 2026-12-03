@@ -92,6 +92,11 @@ export const ForgotPasswordPage: React.FC = () => {
               ? 'Enter your verified email and we will send you a 6-digit reset code.'
               : `Enter the 6-digit code sent to ${email} and choose a new password.`}
           </p>
+          {step === 'reset' && (
+            <p className="text-2xs text-text-tertiary">
+              Don&apos;t see it? Check your Spam or Promotions folder.
+            </p>
+          )}
         </div>
 
         {error && (

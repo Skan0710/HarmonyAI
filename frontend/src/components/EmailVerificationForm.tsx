@@ -58,6 +58,9 @@ export const EmailVerificationForm: React.FC<EmailVerificationFormProps> = ({
         <p className="text-xs text-text-tertiary">
           We sent a 6-digit verification code to <span className="text-text-primary font-medium">{email}</span>
         </p>
+        <p className="text-2xs text-text-tertiary">
+          Don&apos;t see it? Check your Spam or Promotions folder.
+        </p>
       </div>
 
       {error && (
