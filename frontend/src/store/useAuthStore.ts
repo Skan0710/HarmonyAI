@@ -43,6 +43,8 @@ interface AuthState {
   register: (userData: { name: string; email: string; password?: string }) => Promise<boolean>;
   verifyEmail: (email: string, code: string) => Promise<boolean>;
   resendVerification: (email: string) => Promise<boolean>;
+  forgotPassword: (email: string) => Promise<boolean>;
+  resetPassword: (email: string, code: string, newPassword: string) => Promise<boolean>;
   clearPendingVerification: () => void;
   logout: () => Promise<void>;
   fetchCurrentUser: () => Promise<void>;
@@ -176,6 +178,44 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       set({
         isLoading: false,
         error: response.error || 'Failed to resend verification code.',
+      });
+      return false;
+    }
+
+    set({ isLoading: false, error: null });
+    return true;
+  },
+
+  forgotPassword: async (email) => {
+    set({ isLoading: true, error: null });
+    const response = await apiClient<{ success: boolean; message?: string }>('/auth/forgot-password', {
+      method: 'POST',
+      body: JSON.stringify({ email }),
+    });
+
+    if (response.error) {
+      set({
+        isLoading: false,
+        error: response.error || 'Failed to send reset code.',
+      });
+      return false;
+    }
+
+    set({ isLoading: false, error: null });
+    return true;
+  },
+
+  resetPassword: async (email, code, newPassword) => {
+    set({ isLoading: true, error: null });
+    const response = await apiClient<{ success: boolean; message?: string }>('/auth/reset-password', {
+      method: 'POST',
+      body: JSON.stringify({ email, code, newPassword }),
+    });
+
+    if (response.error) {
+      set({
+        isLoading: false,
+        error: response.error || 'Failed to reset password.',
       });
       return false;
     }

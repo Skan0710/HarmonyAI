@@ -1025,9 +1025,13 @@ export type Database = {
           id: string
           name: string
           password_hash: string | null
+          password_reset_attempts: number
+          password_reset_code_hash: string | null
+          password_reset_expires_at: string | null
           profile_picture: string | null
           role: string
           updated_at: string | null
+          verification_attempts: number
           verification_code_hash: string | null
           verification_expires_at: string | null
         }
@@ -1041,9 +1045,13 @@ export type Database = {
           id?: string
           name: string
           password_hash?: string | null
+          password_reset_attempts?: number
+          password_reset_code_hash?: string | null
+          password_reset_expires_at?: string | null
           profile_picture?: string | null
           role?: string
           updated_at?: string | null
+          verification_attempts?: number
           verification_code_hash?: string | null
           verification_expires_at?: string | null
         }
@@ -1057,9 +1065,13 @@ export type Database = {
           id?: string
           name?: string
           password_hash?: string | null
+          password_reset_attempts?: number
+          password_reset_code_hash?: string | null
+          password_reset_expires_at?: string | null
           profile_picture?: string | null
           role?: string
           updated_at?: string | null
+          verification_attempts?: number
           verification_code_hash?: string | null
           verification_expires_at?: string | null
         }

@@ -30,6 +30,7 @@ export const LoginPage: React.FC = () => {
   const [password, setPassword] = useState('');
 
   const oauthError = searchParams.get('error');
+  const resetSuccess = searchParams.get('reset') === 'success';
   const oauthErrorMessage = oauthError
     ? oauthError.endsWith('_not_configured')
       ? 'That sign-in option is not set up yet.'
@@ -118,6 +119,12 @@ export const LoginPage: React.FC = () => {
               </div>
             )}
 
+            {resetSuccess && !error && (
+              <div className="p-3 bg-accent-wash rounded-[var(--radius-sm)] text-accent text-xs">
+                Password updated! Sign in with your new password.
+              </div>
+            )}
+
             <OAuthButtons />
 
             <div className="relative flex py-1 items-center">
@@ -141,7 +148,16 @@ export const LoginPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-text-secondary mb-1.5">Password</label>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="block text-xs font-medium text-text-secondary">Password</label>
+                  <AnimatedLink
+                    to="/forgot-password"
+                    showArrow={false}
+                    className="text-2xs text-accent hover:text-accent-strong font-medium"
+                  >
+                    Forgot password?
+                  </AnimatedLink>
+                </div>
                 <input
                   type="password"
                   required
