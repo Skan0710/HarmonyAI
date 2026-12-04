@@ -2,10 +2,11 @@ import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import type { Song } from '../types/music';
 import { fetchSongById, fetchSimilarSongsApi } from '../services/songService';
-import { Play, Pause, Plus, Zap } from 'lucide-react';
+import { Play, Pause, Plus, Zap, Mic2 } from 'lucide-react';
 import { MediaCarousel } from '../components/MediaCarousel';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { AddToPlaylistModal } from '../components/AddToPlaylistModal';
+import { LyricsPanel } from '../components/LyricsPanel';
 import { LineHoverText } from '../components/ui/line-hover-link';
 import { usePlayerStore } from '../store/usePlayerStore';
 import { useRecentPlaylist } from '../hooks/useRecentPlaylist';
@@ -17,8 +18,10 @@ export const SongDetailPage: React.FC = () => {
 
   const currentSong = usePlayerStore((state) => state.currentSong);
   const isPlaying = usePlayerStore((state) => state.isPlaying);
+  const currentTime = usePlayerStore((state) => state.currentTime);
   const playSong = usePlayerStore((state) => state.playSong);
   const togglePlay = usePlayerStore((state) => state.togglePlay);
+  const seekTo = usePlayerStore((state) => state.seekTo);
 
   const [song, setSong] = useState<Song | null>(null);
   const [similarSongs, setSimilarSongs] = useState<Song[]>([]);
@@ -293,6 +296,27 @@ export const SongDetailPage: React.FC = () => {
           </div>
         </section>
       )}
+
+      <section className="bg-surface-1 border border-border-subtle rounded-[var(--radius-lg)] p-6 space-y-4">
+        <div className="flex items-center justify-between">
+          <h3 className="text-base font-bold text-text-primary tracking-tight flex items-center gap-2">
+            <Mic2 size={16} className="text-accent" strokeWidth={1.75} />
+            Lyrics
+          </h3>
+          {isCurrentTrackActive && (
+            <span className="text-2xs text-accent bg-accent-wash px-2.5 py-0.5 rounded-full font-medium">
+              Synced to player
+            </span>
+          )}
+        </div>
+        <LyricsPanel
+          songId={song._id}
+          currentTime={currentTime}
+          isActiveTrack={isCurrentTrackActive}
+          onSeek={isCurrentTrackActive ? (time) => seekTo(time) : undefined}
+          className="max-h-80"
+        />
+      </section>
 
       {/* "You May Also Like" Content-Based Recommendation Section */}
       <MediaCarousel

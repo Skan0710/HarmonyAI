@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import { SongService } from '../services/songService.js';
+import { LyricsService } from '../services/lyricsService.js';
 import { controllerWrapper, ControllerError } from '../utils/controllerHelpers.js';
 import { extractQueryParams, sanitizeString, clampLimit } from '../utils/validators.js';
 
@@ -184,6 +185,16 @@ export const getYoutubeVideoId = controllerWrapper(async (req: Request, res: Res
   res.status(200).json({
     success: true,
     data: { videoId },
+  });
+});
+
+export const getSongLyrics = controllerWrapper(async (req: Request, res: Response) => {
+  const { id } = req.params;
+  const lyrics = await LyricsService.getLyricsForSong(id);
+
+  res.status(200).json({
+    success: true,
+    data: lyrics,
   });
 });
 

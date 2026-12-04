@@ -16,6 +16,7 @@ import {
   Heart,
   Music,
   Film,
+  Mic2,
   MoreHorizontal,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -25,6 +26,7 @@ import { useContextMenuStore } from '../store/useContextMenuStore';
 import { formatTime } from '../utils/formatters';
 import { IconButton } from './ui/IconButton';
 import { WhyThisSongModal } from './RecommendationExplanationModal';
+import { LyricsPanel } from './LyricsPanel';
 
 interface FullPlayerProps {
   isOpen: boolean;
@@ -36,6 +38,7 @@ const fallbackCover =
 
 export const FullPlayer: React.FC<FullPlayerProps> = ({ isOpen, onClose }) => {
   const [whyOpen, setWhyOpen] = useState(false);
+  const [showLyrics, setShowLyrics] = useState(false);
   const [imgError, setImgError] = useState(false);
   const [isScrubbing, setIsScrubbing] = useState<boolean>(false);
   const [scrubTime, setScrubTime] = useState<number | null>(null);
@@ -220,13 +223,16 @@ export const FullPlayer: React.FC<FullPlayerProps> = ({ isOpen, onClose }) => {
               </div>
 
               <div className="flex-1 flex flex-col items-center justify-center min-h-0 gap-3.5 sm:gap-6 max-w-md mx-auto w-full py-1">
-                {/* Song / Video View Mode Toggle Pill */}
+                {/* Song / Video / Lyrics View Mode Toggle Pill */}
                 <div className="flex items-center p-1 bg-surface-2/90 backdrop-blur rounded-full border border-border-subtle shrink-0">
                   <button
                     type="button"
-                    onClick={() => setMediaMode('song')}
+                    onClick={() => {
+                      setShowLyrics(false);
+                      setMediaMode('song');
+                    }}
                     className={`flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-medium transition-all cursor-pointer ${
-                      mediaMode === 'song'
+                      !showLyrics && mediaMode === 'song'
                         ? 'bg-surface-3 text-text-primary shadow-sm font-semibold'
                         : 'text-text-tertiary hover:text-text-secondary'
                     }`}
@@ -237,13 +243,16 @@ export const FullPlayer: React.FC<FullPlayerProps> = ({ isOpen, onClose }) => {
                   <button
                     type="button"
                     onClick={() => {
-                      if (hasVideo) setMediaMode('video');
+                      if (hasVideo) {
+                        setShowLyrics(false);
+                        setMediaMode('video');
+                      }
                     }}
                     disabled={!hasVideo}
                     className={`flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-medium transition-all ${
                       !hasVideo
                         ? 'opacity-40 cursor-not-allowed text-text-tertiary'
-                        : mediaMode === 'video'
+                        : !showLyrics && mediaMode === 'video'
                         ? 'bg-surface-3 text-text-primary shadow-sm font-semibold cursor-pointer'
                         : 'text-text-tertiary hover:text-text-secondary cursor-pointer'
                     }`}
@@ -252,10 +261,32 @@ export const FullPlayer: React.FC<FullPlayerProps> = ({ isOpen, onClose }) => {
                     <Film size={13} strokeWidth={2} />
                     <span>Video</span>
                   </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowLyrics(true)}
+                    className={`flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-medium transition-all cursor-pointer ${
+                      showLyrics
+                        ? 'bg-surface-3 text-text-primary shadow-sm font-semibold'
+                        : 'text-text-tertiary hover:text-text-secondary'
+                    }`}
+                  >
+                    <Mic2 size={13} strokeWidth={2} />
+                    <span>Lyrics</span>
+                  </button>
                 </div>
 
-                {/* Media Container: Square Cover Art or 16:9 Video Slot */}
-                {mediaMode === 'video' && hasVideo ? (
+                {/* Media Container: Lyrics, 16:9 Video Slot, or Square Cover Art */}
+                {showLyrics ? (
+                  <div className="w-full max-w-[min(88vw,380px)] sm:max-w-md h-[270px] sm:h-[340px] rounded-[var(--radius-lg)] bg-surface-1/80 border border-border-subtle p-4 shadow-[var(--shadow-lg)] shrink overflow-hidden flex flex-col">
+                    <LyricsPanel
+                      songId={currentSong._id}
+                      currentTime={displayTime}
+                      isActiveTrack={true}
+                      onSeek={(time) => seekTo(time)}
+                      className="flex-1"
+                    />
+                  </div>
+                ) : mediaMode === 'video' && hasVideo ? (
                   <div
                     id="fullplayer-video-slot"
                     className="w-full max-w-[min(88vw,380px)] sm:max-w-md aspect-video rounded-[var(--radius-lg)] overflow-hidden bg-black shadow-[var(--shadow-lg)] shrink"

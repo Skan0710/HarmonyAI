@@ -8,6 +8,7 @@ import {
   recordPlay,
   getRecommendations,
   getYoutubeVideoId,
+  getSongLyrics,
 } from '../controllers/songController.js';
 import { getTrendingSongs } from '../controllers/trendingController.js';
 import { protect, optionalAuth, requireAdmin } from '../middlewares/authMiddleware.js';
@@ -21,6 +22,7 @@ router.get('/recommendations', getRecommendations);
 router.get('/:id', getSongById);
 router.post('/:id/play', optionalAuth, recordPlay);
 router.get('/:id/youtube', optionalAuth, getYoutubeVideoId);
+router.get('/:id/lyrics', getSongLyrics);
 
 // Admin-only routes
 router.post('/', protect, requireAdmin, createSong);
