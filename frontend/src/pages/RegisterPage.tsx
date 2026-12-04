@@ -129,6 +129,9 @@ export const RegisterPage: React.FC = () => {
                   autoComplete="email"
                   className="w-full px-3.5 py-2.5 bg-surface-2 border border-transparent rounded-[var(--radius-sm)] text-text-primary text-sm focus:outline-none focus:border-border-strong placeholder-text-tertiary transition-colors"
                 />
+                <p className="text-2xs text-text-tertiary mt-1">
+                  We&apos;ll send a 6-digit verification code to confirm your email.
+                </p>
               </div>
 
               <div>
