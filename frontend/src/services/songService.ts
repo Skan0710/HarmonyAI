@@ -66,6 +66,37 @@ export const fetchYoutubeVideoIdApi = async (songId: string): Promise<string | n
   return result.data?.videoId || null;
 };
 
+export interface SongLyricsData {
+  syncedLyrics: string | null;
+  plainLyrics: string | null;
+  instrumental: boolean;
+  source: 'lrclib';
+}
+
+const clientLyricsCache = new Map<string, SongLyricsData>();
+
+export const fetchSongLyricsApi = async (
+  songId: string
+): Promise<{ lyrics?: SongLyricsData; error?: string }> => {
+  const cached = clientLyricsCache.get(songId);
+  if (cached) {
+    return { lyrics: cached };
+  }
+
+  const response = await apiClient<{ success: boolean; data: SongLyricsData }>(
+    `/songs/${songId}/lyrics`,
+    { method: 'GET' }
+  );
+  const result = extractEnvelopeData(response, 'Failed to load lyrics');
+
+  if (result.data) {
+    clientLyricsCache.set(songId, result.data);
+    return { lyrics: result.data };
+  }
+
+  return { error: result.error || 'Failed to load lyrics' };
+};
+
 export const fetchSimilarSongsApi = async (
   songId: string,
   limit = 10
