@@ -27,6 +27,8 @@ import { IconButton } from './ui/IconButton';
 import { YoutubePlayerEngine, type PlaybackEngineHandle } from './YoutubePlayerEngine';
 import { recordPlaybackApi } from '../services/historyService';
 import { getCachedVideoId, resolveVideoId } from '../lib/youtubeVideoIdCache';
+import { useSleepTimerStore } from '../store/useSleepTimerStore';
+import { PlaybackOptions } from './PlaybackOptions';
 
 interface MiniPlayerProps {
   onExpand?: () => void;
@@ -45,6 +47,7 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({ onExpand }) => {
   const mediaMode = usePlayerStore((state) => state.mediaMode);
   const isFullPlayerOpen = usePlayerStore((state) => state.isFullPlayerOpen);
   const videoSlotRect = usePlayerStore((state) => state.videoSlotRect);
+  const playbackRate = usePlayerStore((state) => state.playbackRate);
   const youtubeVideoId = usePlayerStore((state) => state.youtubeVideoId);
   const setYoutubeVideoId = usePlayerStore((state) => state.setYoutubeVideoId);
 
@@ -187,7 +190,16 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({ onExpand }) => {
     }
   }, [youtubeVideoId, currentSong?.audioUrl]);
 
+  // Native fallback engine; the YouTube engine takes the rate as a prop.
+  useEffect(() => {
+    if (usingNativeAudio && audioRef.current) audioRef.current.playbackRate = playbackRate;
+  }, [playbackRate, usingNativeAudio, currentSong?._id, isPlaying]);
+
   const onSongEnd = () => {
+    if (useSleepTimerStore.getState().consumeEndOfTrack()) {
+      pause();
+      return;
+    }
     const currentRepeatMode = usePlayerStore.getState().repeatMode;
     const currentQueue = usePlayerStore.getState().queue;
     if (currentRepeatMode === 'one' || (currentRepeatMode === 'all' && currentQueue.length === 1)) {
@@ -433,6 +445,7 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({ onExpand }) => {
           isPlaying={isPlaying}
           volume={volume}
           isMuted={isMuted}
+          playbackRate={playbackRate}
           onTimeUpdate={handleTimeUpdate}
           onDuration={(seconds) => setDuration(seconds || currentSong.duration || 0)}
           onEnded={onSongEnd}
@@ -717,6 +730,7 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({ onExpand }) => {
 
         {/* Queue & volume */}
         <div className="hidden sm:flex items-center justify-end gap-2 w-1/4">
+          <PlaybackOptions className="hidden xl:flex" />
           <button
             onClick={toggleQueueOpen}
             className={`relative h-8 px-2.5 rounded-[var(--radius-sm)] border transition-colors flex items-center gap-1.5 cursor-pointer ${

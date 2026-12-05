@@ -12,6 +12,7 @@ interface YoutubePlayerEngineProps {
   isPlaying: boolean;
   volume: number; // 0..1
   isMuted: boolean;
+  playbackRate: number;
   onTimeUpdate: (seconds: number) => void;
   onDuration: (seconds: number) => void;
   onEnded: () => void;
@@ -20,6 +21,7 @@ interface YoutubePlayerEngineProps {
 }
 
 const YT_STATE_ENDED = 0;
+const YT_STATE_PLAYING = 1;
 
 /**
  * Real, full-length audio via the official YouTube IFrame Player API —
@@ -37,7 +39,7 @@ const YT_STATE_ENDED = 0;
  * which avoids unmounting the portal when a video id is already cached).
  */
 export const YoutubePlayerEngine = forwardRef<PlaybackEngineHandle, YoutubePlayerEngineProps>(
-  ({ videoId, isPlaying, volume, isMuted, onTimeUpdate, onDuration, onEnded, onReady, onError }, ref) => {
+  ({ videoId, isPlaying, volume, isMuted, playbackRate, onTimeUpdate, onDuration, onEnded, onReady, onError }, ref) => {
     const containerRef = useRef<HTMLDivElement | null>(null);
     const playerRef = useRef<YoutubePlayer | null>(null);
     const pollRef = useRef<number | null>(null);
@@ -49,6 +51,8 @@ export const YoutubePlayerEngine = forwardRef<PlaybackEngineHandle, YoutubePlaye
     latestVideoIdRef.current = videoId;
     const latestIsPlayingRef = useRef(isPlaying);
     latestIsPlayingRef.current = isPlaying;
+    const latestRateRef = useRef(playbackRate);
+    latestRateRef.current = playbackRate;
 
     const onTimeUpdateRef = useRef(onTimeUpdate);
     onTimeUpdateRef.current = onTimeUpdate;
@@ -127,6 +131,8 @@ export const YoutubePlayerEngine = forwardRef<PlaybackEngineHandle, YoutubePlaye
             },
             onStateChange: (event) => {
               if (event.data === YT_STATE_ENDED) onEndedRef.current();
+              // YouTube resets speed when a new video loads.
+              if (event.data === YT_STATE_PLAYING) event.target.setPlaybackRate(latestRateRef.current);
               const dur = event.target?.getDuration?.();
               if (dur && dur > 0) {
                 onDurationRef.current(dur);
@@ -185,6 +191,11 @@ export const YoutubePlayerEngine = forwardRef<PlaybackEngineHandle, YoutubePlaye
       if (!isReadyRef.current || !playerRef.current) return;
       playerRef.current.setVolume(isMuted ? 0 : volume * 100);
     }, [volume, isMuted]);
+
+    useEffect(() => {
+      if (!isReadyRef.current || !playerRef.current) return;
+      playerRef.current.setPlaybackRate(playbackRate);
+    }, [playbackRate]);
 
     // Poll current time — the IFrame API has no timeupdate event
     useEffect(() => {
