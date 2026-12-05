@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Play, Shuffle } from 'lucide-react';
+import { Play, Shuffle, Share2 } from 'lucide-react';
 import type { Playlist, Song } from '../types/music';
-import { fetchPlaylistByIdApi, removeSongFromPlaylistApi, deletePlaylistApi } from '../services/playlistService';
+import { fetchPlaylistByIdApi, removeSongFromPlaylistApi, deletePlaylistApi, updatePlaylistApi } from '../services/playlistService';
+import { toast } from '../store/useToastStore';
+import { useAuthStore } from '../store/useAuthStore';
 import { usePlayerStore } from '../store/usePlayerStore';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { EditPlaylistModal } from '../components/EditPlaylistModal';
@@ -54,6 +56,37 @@ export const PlaylistDetailPage: React.FC = () => {
         usePlayerStore.setState({ isShuffle: false });
         playSong(playlist.songs[0], playlist.songs);
       }
+    }
+  };
+
+  const currentUserId = useAuthStore((state) => state.user?.id);
+  const isOwner = Boolean(
+    playlist && typeof playlist.owner === 'object' && playlist.owner._id === currentUserId
+  );
+
+  const handleShare = async () => {
+    if (!playlist || !id) return;
+
+    if (playlist.visibility === 'private') {
+      if (!isOwner) {
+        toast.error('Only the owner can share a private playlist');
+        return;
+      }
+      if (!window.confirm('This playlist is private. Make it public so anyone with the link can view it?')) return;
+      const { playlist: updated, error: err } = await updatePlaylistApi(id, { visibility: 'public' });
+      if (err || !updated) {
+        toast.error(err || 'Could not make the playlist public');
+        return;
+      }
+      setPlaylist(updated);
+    }
+
+    const url = `${window.location.origin}/shared/playlists/${id}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      toast.success('Share link copied');
+    } catch {
+      window.prompt('Copy this link', url);
     }
   };
 
@@ -221,6 +254,15 @@ export const PlaylistDetailPage: React.FC = () => {
                     </button>
                   </>
                 )}
+
+                <button
+                  onClick={handleShare}
+                  className="p-3.5 bg-surface-2 hover:bg-surface-3 text-text-secondary hover:text-text-primary rounded-[var(--radius-lg)] border border-border-default transition-colors cursor-pointer"
+                  title="Copy share link"
+                  aria-label="Copy share link"
+                >
+                  <Share2 size={20} />
+                </button>
 
                 {/* Edit Playlist Button */}
                 <button

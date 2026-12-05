@@ -35,6 +35,7 @@ import { PrivacyPolicyPage } from './pages/PrivacyPolicyPage';
 import { ThankYouPage } from './pages/ThankYouPage';
 import { FaqPage } from './pages/FaqPage';
 import { LandingPage } from './pages/LandingPage';
+import { SharedPlaylistPage } from './pages/SharedPlaylistPage';
 import { useAuthStore } from './store/useAuthStore';
 import { useLikedSongsStore } from './store/useLikedSongsStore';
 import { usePreferenceStore } from './store/usePreferenceStore';
@@ -105,6 +106,7 @@ function App() {
         <Route path="/thank-you" element={<ThankYouPage />} />
         <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
         <Route path="/faq" element={<FaqPage />} />
+        <Route path="/shared/playlists/:id" element={<SharedPlaylistPage />} />
 
         {/* Protected Routes with Unified Nested Layout */}
         <Route element={<ProtectedRoute />}>

@@ -17,7 +17,7 @@ export interface UpdatePlaylistInput {
   isCollaborative?: boolean;
 }
 
-function mapPlaylistRow(row: any, songs: any[] = [], collaborators: any[] = []) {
+export function mapPlaylistRow(row: any, songs: any[] = [], collaborators: any[] = []) {
   if (!row) return null;
   const finalSongs = songs && songs.length > 0
     ? songs
@@ -39,7 +39,6 @@ function mapPlaylistRow(row: any, songs: any[] = [], collaborators: any[] = []) 
       _id: row.users.id,
       id: row.users.id,
       name: row.users.name,
-      email: row.users.email,
       profilePicture: row.users.profile_picture,
     } : row.owner_id,
     visibility: row.visibility || 'public',
@@ -176,7 +175,7 @@ export class PlaylistService {
     userId: string,
     data: UpdatePlaylistInput
   ): Promise<any | null> {
-    const existing = await this.getPlaylistById(playlistId);
+    const existing = await this.getPlaylistById(playlistId, userId);
     if (!existing) return null;
 
     const isOwner = existing.owner?._id === userId || existing.owner === userId;
@@ -184,6 +183,10 @@ export class PlaylistService {
 
     if (!isOwner && (!existing.isCollaborative || !isCollaborator)) {
       throw new ControllerError(403, 'Unauthorized to update this playlist');
+    }
+
+    if (!isOwner && data.visibility !== undefined && data.visibility !== existing.visibility) {
+      throw new ControllerError(403, 'Only the playlist owner can change its visibility');
     }
 
     const updatePayload: Record<string, any> = { updated_at: new Date().toISOString() };
@@ -200,11 +203,11 @@ export class PlaylistService {
       .maybeSingle();
 
     if (error || !updated) return null;
-    return this.getPlaylistById(playlistId);
+    return this.getPlaylistById(playlistId, userId);
   }
 
   static async deletePlaylist(playlistId: string, userId: string): Promise<boolean> {
-    const existing = await this.getPlaylistById(playlistId);
+    const existing = await this.getPlaylistById(playlistId, userId);
     if (!existing) return false;
 
     const isOwner = existing.owner?._id === userId || existing.owner === userId;
@@ -223,7 +226,7 @@ export class PlaylistService {
     userId: string,
     songId: string
   ): Promise<any> {
-    const existing = await this.getPlaylistById(playlistId);
+    const existing = await this.getPlaylistById(playlistId, userId);
     if (!existing) throw new ControllerError(404, 'Playlist not found');
 
     const isOwner = existing.owner?._id === userId || existing.owner === userId;
@@ -250,7 +253,7 @@ export class PlaylistService {
       .update({ updated_at: new Date().toISOString() })
       .eq('id', playlistId);
 
-    return this.getPlaylistById(playlistId);
+    return this.getPlaylistById(playlistId, userId);
   }
 
   static async removeSongFromPlaylist(
@@ -258,7 +261,7 @@ export class PlaylistService {
     userId: string,
     songId: string
   ): Promise<any> {
-    const existing = await this.getPlaylistById(playlistId);
+    const existing = await this.getPlaylistById(playlistId, userId);
     if (!existing) throw new ControllerError(404, 'Playlist not found');
 
     const isOwner = existing.owner?._id === userId || existing.owner === userId;
@@ -277,6 +280,6 @@ export class PlaylistService {
       .update({ updated_at: new Date().toISOString() })
       .eq('id', playlistId);
 
-    return this.getPlaylistById(playlistId);
+    return this.getPlaylistById(playlistId, userId);
   }
 }
