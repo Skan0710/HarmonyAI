@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { usePlayer } from '../hooks/usePlayer';
+import { PlaybackOptions } from './PlaybackOptions';
 import { useLikedSongsStore } from '../store/useLikedSongsStore';
 import { useContextMenuStore } from '../store/useContextMenuStore';
 import { formatTime } from '../utils/formatters';
@@ -424,6 +425,8 @@ export const FullPlayer: React.FC<FullPlayerProps> = ({ isOpen, onClose }) => {
                     {repeatMode === 'one' ? <Repeat1 strokeWidth={1.75} /> : <Repeat strokeWidth={1.75} />}
                   </IconButton>
                 </div>
+
+                <PlaybackOptions />
 
                 {hasRecommendationInfo && (
                   <button

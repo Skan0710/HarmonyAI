@@ -9,6 +9,8 @@ import { toast } from './useToastStore';
 
 export type RepeatMode = 'off' | 'all' | 'one';
 
+export const PLAYBACK_RATES = [0.5, 0.75, 1, 1.25, 1.5, 2];
+
 const getInitialVolume = (): number => {
   try {
     const saved = sessionStorage.getItem('harmony_volume');
@@ -47,6 +49,8 @@ interface PlayerState {
   queue: Song[];
   queueIndex: number;
   volume: number; // 0 to 1
+  playbackRate: number;
+  setPlaybackRate: (rate: number) => void;
   isMuted: boolean;
   isShuffle: boolean;
   repeatMode: RepeatMode;
@@ -118,6 +122,10 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
   queue: [],
   queueIndex: -1,
   volume: getInitialVolume(),
+  playbackRate: 1,
+  setPlaybackRate: (rate) => {
+    if (PLAYBACK_RATES.includes(rate)) set({ playbackRate: rate });
+  },
   isMuted: false,
   isShuffle: false,
   repeatMode: 'off',

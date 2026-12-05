@@ -6,6 +6,7 @@ export interface YoutubePlayer {
   pauseVideo(): void;
   seekTo(seconds: number, allowSeekAhead: boolean): void;
   setVolume(volume: number): void;
+  setPlaybackRate(rate: number): void;
   getCurrentTime(): number;
   getDuration(): number;
   destroy(): void;
