@@ -11,6 +11,7 @@ import {
   ListMusic,
   Heart,
   History,
+  CalendarRange,
   Wand2,
   Sparkles,
   SlidersHorizontal,
@@ -74,6 +75,7 @@ const sections: NavSection[] = [
       { to: '/playlists', label: 'Playlists', icon: ListMusic },
       { to: '/liked-songs', label: 'Liked Songs', icon: Heart },
       { to: '/history', label: 'Listening History', icon: History },
+      { to: '/year-in-review', label: 'Year in Review', icon: CalendarRange },
     ],
   },
   {

@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { UserService } from '../services/userService.js';
 import { ListeningProfileService } from '../services/listeningProfileService.js';
+import { YearInReviewService } from '../services/yearInReviewService.js';
 import { controllerWrapper, ensureAuth, ControllerError } from '../utils/controllerHelpers.js';
 import { isValidHttpUrl } from '../utils/validators.js';
 
@@ -175,4 +176,17 @@ export const getListeningProfile = controllerWrapper(async (req: Request, res: R
   const profile = await ListeningProfileService.getUserListeningProfile(user._id.toString());
 
   res.status(200).json({ success: true, data: profile });
+});
+
+export const getYearInReview = controllerWrapper(async (req: Request, res: Response) => {
+  const user = ensureAuth(req, res);
+  if (!user) return;
+
+  const year = req.query.year === undefined ? new Date().getUTCFullYear() : Number(req.query.year);
+  if (!Number.isInteger(year) || year < 2000 || year > 2100) {
+    throw new ControllerError(400, 'year must be between 2000 and 2100');
+  }
+
+  const data = await YearInReviewService.getYearInReview(user._id.toString(), year);
+  res.status(200).json({ success: true, data });
 });

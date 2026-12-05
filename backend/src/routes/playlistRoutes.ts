@@ -8,6 +8,7 @@ import {
   addSongToPlaylist,
   removeSongFromPlaylist,
   generateAIPlaylistEndpoint,
+  importPlaylist,
 } from '../controllers/playlistController.js';
 import { protect, optionalAuth } from '../middlewares/authMiddleware.js';
 import { perUserAiLimiter } from '../middlewares/aiRateLimiter.js';
@@ -20,6 +21,9 @@ const hourlyPlaylistLimiter = perUserAiLimiter(10, 60 * 60 * 1000);
 const dailyPlaylistLimiter = perUserAiLimiter(30, 24 * 60 * 60 * 1000);
 router.post('/ai-generate', protect, hourlyPlaylistLimiter, dailyPlaylistLimiter, generateAIPlaylistEndpoint);
 router.post('/generate', protect, hourlyPlaylistLimiter, dailyPlaylistLimiter, generateAIPlaylistEndpoint);
+
+// CSV import
+router.post('/import', protect, perUserAiLimiter(10, 60 * 60 * 1000), importPlaylist);
 
 // Protected & Public Playlist Routes
 router.post('/', protect, createPlaylist);

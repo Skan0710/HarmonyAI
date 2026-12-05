@@ -11,6 +11,7 @@ import {
   removeFavoriteGenre,
   getUserPreferences,
   getListeningProfile,
+  getYearInReview,
 } from '../controllers/userController.js';
 import { getPersonalizedFeed } from '../controllers/personalizedFeedController.js';
 import { getTemporalTasteProfile } from '../controllers/temporalTasteProfileController.js';
@@ -71,6 +72,9 @@ router.get('/temporal-taste-profile', protect, getTemporalTasteProfile);
 // Listening Profile & Stats analytics (accessible via /me/listening-profile and /listening-profile)
 router.get('/me/listening-profile', protect, getListeningProfile);
 router.get('/listening-profile', protect, getListeningProfile);
+
+// Year in Review recap
+router.get('/me/year-in-review', protect, getYearInReview);
 
 // Personalized Home Feed route
 router.get('/me/personalized-feed', protect, getPersonalizedFeed);
