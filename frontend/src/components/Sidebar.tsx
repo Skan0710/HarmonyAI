@@ -11,6 +11,8 @@ import {
   ListMusic,
   Heart,
   History,
+  Bell,
+  Ticket,
   CalendarRange,
   Wand2,
   Sparkles,
@@ -52,6 +54,8 @@ const sections: NavSection[] = [
       { to: '/discover', label: 'Discover', icon: Compass },
       { to: '/search', label: 'Search', icon: Search },
       { to: '/genres', label: 'Browse Genres', icon: LayoutGrid },
+      { to: '/notifications', label: 'New Releases', icon: Bell },
+      { to: '/concerts', label: 'Concerts', icon: Ticket },
     ],
   },
   {

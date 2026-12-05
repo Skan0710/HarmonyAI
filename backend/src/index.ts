@@ -19,6 +19,7 @@ import playlistRoutes from './routes/playlistRoutes.js';
 import recommendationRoutes from './routes/recommendationRoutes.js';
 import adminRecommendationRoutes from './routes/adminRecommendationRoutes.js';
 import assistantRoutes from './routes/assistantRoutes.js';
+import notificationRoutes from './routes/notificationRoutes.js';
 
 dotenv.config();
 
@@ -121,6 +122,7 @@ app.use('/api/playlists', playlistRoutes);
 app.use('/api/recommendations', recommendationRoutes);
 app.use('/api/admin/recommendations', adminRecommendationRoutes);
 app.use('/api/assistant', assistantRoutes);
+app.use('/api/notifications', notificationRoutes);
 
 // 404 handler for undefined API routes
 app.use((_req: Request, res: Response) => {

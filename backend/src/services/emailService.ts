@@ -12,8 +12,8 @@ interface BrevoPayload {
   htmlContent: string;
   textContent: string;
   devLogLabel: string;
-  code: string;
-  expiresInMinutes: number;
+  code?: string;
+  expiresInMinutes?: number;
 }
 
 const BREVO_API_URL = 'https://api.brevo.com/v3/smtp/email';
@@ -33,7 +33,9 @@ async function sendBrevoEmail(payload: BrevoPayload): Promise<void> {
       throw new Error('Email service is not configured (missing BREVO_API_KEY or BREVO_SENDER_EMAIL).');
     }
     console.log(
-      `[EmailService][DEV] ${payload.devLogLabel} for ${payload.toEmail}: ${payload.code} (expires in ${payload.expiresInMinutes} min)`
+      payload.code
+        ? `[EmailService][DEV] ${payload.devLogLabel} for ${payload.toEmail}: ${payload.code} (expires in ${payload.expiresInMinutes} min)`
+        : `[EmailService][DEV] ${payload.devLogLabel} for ${payload.toEmail}`
     );
     return;
   }
@@ -113,6 +115,24 @@ export async function sendPasswordResetEmail(input: OtpEmailInput): Promise<void
     devLogLabel: 'Password reset code',
     code: input.code,
     expiresInMinutes: input.expiresInMinutes,
+  });
+}
+
+export async function sendReleaseDigestEmail(input: {
+  toEmail: string;
+  toName: string;
+  releases: string[];
+}): Promise<void> {
+  const footer = 'You can turn this digest off on the Notifications page.';
+  await sendBrevoEmail({
+    toEmail: input.toEmail,
+    toName: input.toName,
+    subject: 'New releases from your favorite artists',
+    htmlContent: `<p>Hi ${escapeHtml(input.toName)},</p><ul>${input.releases
+      .map((r) => `<li>${escapeHtml(r)}</li>`)
+      .join('')}</ul><p style="font-size:12px;color:#6b7280">${footer}</p>`,
+    textContent: `Hi ${input.toName},\n\n${input.releases.join('\n')}\n\n${footer}`,
+    devLogLabel: 'Release digest',
   });
 }
 
