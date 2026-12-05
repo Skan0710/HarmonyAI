@@ -13,7 +13,8 @@
     "catalog:test": "tsx src/scripts/ingestCatalog.ts --test",
     "catalog:ingest": "tsx src/scripts/ingestCatalog.ts",
     "catalog:stats": "tsx src/scripts/checkStats.ts",
-    "digest:releases": "tsx src/scripts/sendReleaseDigest.ts"
+    "digest:releases": "tsx src/scripts/sendReleaseDigest.ts",
+    "lyrics:index": "tsx src/scripts/indexLyrics.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.116.0",

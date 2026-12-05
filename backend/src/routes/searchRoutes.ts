@@ -4,6 +4,7 @@ import {
   semanticSearch,
   unifiedDiscovery,
   searchSuggestions,
+  lyricSearch,
 } from '../controllers/searchController.js';
 import { protect, optionalAuth } from '../middlewares/authMiddleware.js';
 import { perUserAiLimiter } from '../middlewares/aiRateLimiter.js';
@@ -24,6 +25,9 @@ router.get('/suggestions', searchSuggestions);
 // GET /api/search/semantic?q=query&limit=10 (Natural-Language Semantic Vector Search)
 // Requires auth — this is a paid Gemini call per request and must not be reachable anonymously.
 router.get('/semantic', protect, semanticSearchLimiter, semanticSearch);
+
+// GET /api/search/lyrics?q=half-remembered line (may call the embedding API)
+router.get('/lyrics', protect, semanticSearchLimiter, lyricSearch);
 
 // GET /api/search/discover?q=query&mode=all&limit=10 (Unified Music Discovery: Keyword + Semantic + Recommendations)
 // Anonymous requests are allowed but downgraded to keyword-only mode in the controller

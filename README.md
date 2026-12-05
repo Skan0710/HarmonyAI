@@ -407,3 +407,24 @@ npm run test:e2e:ui
 ## 📄 License
 
 This project is licensed under the MIT License. See [LICENSE](LICENSE) for details..
+
+---
+
+## Setup for sharing, alerts, social and lyric features
+
+Run these in the Supabase SQL editor before using the features that need them:
+
+| Migration | Enables |
+| :--- | :--- |
+| `20261206_add_notifications.sql` | New-release alerts and the email digest |
+| `20261206b_add_user_integrations.sql` | ListenBrainz and Last.fm scrobbling |
+| `20261206c_add_song_lyrics_index.sql` | Search by lyrics |
+
+Optional backend variables (see `backend/.env.example`): `TICKETMASTER_API_KEY` (concerts), `LASTFM_API_KEY` and `LASTFM_API_SECRET` (Last.fm). Scrobbling tokens are encrypted with a key derived from `JWT_SECRET`, so changing it requires reconnecting.
+
+Scheduled and one-off jobs, run from `backend/`:
+
+- `npm run digest:releases`: emails opted-in users their new releases (schedule weekly).
+- `npm run lyrics:index -- --limit=200`: indexes lyrics for songs not yet covered.
+
+Listen-together rooms are held in memory, so they need a single backend instance and end on restart.

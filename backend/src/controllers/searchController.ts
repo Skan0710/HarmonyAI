@@ -1,3 +1,4 @@
+import { LyricSearchService } from '../services/lyricSearchService.js';
 import { Request, Response } from 'express';
 import { searchCatalog } from '../services/searchService.js';
 import { SemanticSearchService } from '../services/semanticSearchService.js';
@@ -118,4 +119,12 @@ export const searchSuggestions = controllerWrapper(async (req: Request, res: Res
     success: true,
     data: results,
   });
+});
+
+export const lyricSearch = controllerWrapper(async (req: Request, res: Response) => {
+  const query = typeof req.query.q === 'string' ? req.query.q.trim() : '';
+  if (query.length < 3 || query.length > 200) {
+    throw new ControllerError(400, 'Enter between 3 and 200 characters');
+  }
+  res.status(200).json({ success: true, data: await LyricSearchService.search(query) });
 });

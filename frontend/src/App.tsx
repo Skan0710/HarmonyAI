@@ -22,6 +22,8 @@ import { LikedSongsPage } from './pages/LikedSongsPage';
 import { HistoryPage } from './pages/HistoryPage';
 import { NotificationsPage } from './pages/NotificationsPage';
 import { ConcertsPage } from './pages/ConcertsPage';
+import { LyricSearchPage } from './pages/LyricSearchPage';
+import { CalendarContextPage } from './pages/CalendarContextPage';
 import { TasteComparePage } from './pages/TasteComparePage';
 import { ListenTogetherPage } from './pages/ListenTogetherPage';
 import { IntegrationsPage } from './pages/IntegrationsPage';
@@ -135,6 +137,8 @@ function App() {
             <Route path="/history" element={<HistoryPage />} />
             <Route path="/notifications" element={<NotificationsPage />} />
             <Route path="/concerts" element={<ConcertsPage />} />
+            <Route path="/lyrics-search" element={<LyricSearchPage />} />
+            <Route path="/calendar-context" element={<CalendarContextPage />} />
             <Route path="/compare" element={<TasteComparePage />} />
             <Route path="/compare/:token" element={<TasteComparePage />} />
             <Route path="/listen-together" element={<ListenTogetherPage />} />
