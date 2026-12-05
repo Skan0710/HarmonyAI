@@ -13,6 +13,9 @@ import {
   History,
   Bell,
   Ticket,
+  Users,
+  Radio,
+  Link2,
   CalendarRange,
   Wand2,
   Sparkles,
@@ -80,6 +83,14 @@ const sections: NavSection[] = [
       { to: '/liked-songs', label: 'Liked Songs', icon: Heart },
       { to: '/history', label: 'Listening History', icon: History },
       { to: '/year-in-review', label: 'Year in Review', icon: CalendarRange },
+    ],
+  },
+  {
+    title: 'Social',
+    entries: [
+      { to: '/compare', label: 'Compare Taste', icon: Users },
+      { to: '/listen-together', label: 'Listen Together', icon: Radio },
+      { to: '/integrations', label: 'Scrobbling', icon: Link2 },
     ],
   },
   {

@@ -28,6 +28,7 @@ import { YoutubePlayerEngine, type PlaybackEngineHandle } from './YoutubePlayerE
 import { recordPlaybackApi } from '../services/historyService';
 import { getCachedVideoId, resolveVideoId } from '../lib/youtubeVideoIdCache';
 import { useSleepTimerStore } from '../store/useSleepTimerStore';
+import { scrobbleApi } from '../services/socialService';
 import { PlaybackOptions } from './PlaybackOptions';
 
 interface MiniPlayerProps {
@@ -86,10 +87,12 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({ onExpand }) => {
 
   const miniArtworkRef = useRef<HTMLDivElement | null>(null);
   const hasRecordedListenRef = useRef<string | null>(null);
+  const hasScrobbledRef = useRef<string | null>(null);
   const [miniSlotRect, setMiniSlotRect] = useState<{ top: number; left: number; width: number; height: number } | null>(null);
 
   useEffect(() => {
     hasRecordedListenRef.current = null;
+    hasScrobbledRef.current = null;
   }, [currentSong?._id]);
 
   useEffect(() => {
@@ -294,6 +297,17 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({ onExpand }) => {
     const cur = typeof seconds === 'number' ? seconds : audioRef.current?.currentTime;
     if (typeof cur === 'number') {
       setCurrentTime(cur);
+
+      // Standard scrobble rule: tracks over 30s, at half way or four minutes.
+      if (
+        currentSong?._id &&
+        hasScrobbledRef.current !== currentSong._id &&
+        duration > 30 &&
+        cur >= Math.min(duration / 2, 240)
+      ) {
+        hasScrobbledRef.current = currentSong._id;
+        scrobbleApi(currentSong._id, Math.round(cur));
+      }
 
       // Record listening history once the user has actively listened to the song (>= 30s or >= 50%)
       if (
