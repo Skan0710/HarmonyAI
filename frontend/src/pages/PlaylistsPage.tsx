@@ -6,6 +6,7 @@ import { PlaylistCard } from '../components/PlaylistCard';
 import { CreatePlaylistModal } from '../components/CreatePlaylistModal';
 import { ConfirmDeleteModal } from '../components/ConfirmDeleteModal';
 import { Button } from '../components/ui/Button';
+import { ImportPlaylistButton } from '../components/ImportPlaylistButton';
 
 export const PlaylistsPage: React.FC = () => {
   const [playlists, setPlaylists] = useState<Playlist[]>([]);
@@ -76,10 +77,13 @@ export const PlaylistsPage: React.FC = () => {
           <h1 className="font-display text-2xl sm:text-3xl text-text-primary leading-snug mt-3">Playlists</h1>
         </div>
 
+        <div className="flex flex-wrap gap-2">
+        <ImportPlaylistButton />
         <Button onClick={() => setIsCreateModalOpen(true)} className="self-start sm:self-center shrink-0">
           <Plus size={15} />
           Create playlist
         </Button>
+        </div>
       </section>
 
       <div className="px-5 sm:px-8 lg:px-12 pt-8">

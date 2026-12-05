@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import { PlaylistService } from '../services/playlistService.js';
+import { PlaylistImportService, MAX_IMPORT_TRACKS, ImportTrack } from '../services/playlistImportService.js';
 import { AIPlaylistGenerationService } from '../services/aiPlaylistGenerationService.js';
 import { DedicatedPlaylistGenerationService, AIPlaylistGenerationInput } from '../services/dedicatedPlaylistGenerationService.js';
 import { controllerWrapper, ensureAuth, ControllerError } from '../utils/controllerHelpers.js';
@@ -28,6 +29,30 @@ export const createPlaylist = controllerWrapper(async (req: Request, res: Respon
     message: 'Playlist created successfully',
     data: playlist,
   });
+});
+
+export const importPlaylist = controllerWrapper(async (req: Request, res: Response) => {
+  const user = ensureAuth(req, res);
+  if (!user) return;
+
+  const { name, tracks } = req.body || {};
+  if (typeof name !== 'string' || !name.trim()) {
+    throw new ControllerError(400, 'Playlist name is required');
+  }
+  if (!Array.isArray(tracks) || tracks.length === 0 || tracks.length > MAX_IMPORT_TRACKS) {
+    throw new ControllerError(400, `Provide between 1 and ${MAX_IMPORT_TRACKS} tracks`);
+  }
+
+  const clean: ImportTrack[] = tracks
+    .filter((t: any) => typeof t?.title === 'string' && t.title.trim())
+    .map((t: any) => ({
+      title: t.title.trim().slice(0, 200),
+      artist: typeof t.artist === 'string' ? t.artist.trim().slice(0, 200) : undefined,
+    }));
+  if (clean.length === 0) throw new ControllerError(400, 'No usable track titles were provided');
+
+  const data = await PlaylistImportService.importPlaylist(user._id.toString(), name.trim().slice(0, 100), clean);
+  res.status(200).json({ success: true, data });
 });
 
 export const getUserPlaylists = controllerWrapper(async (req: Request, res: Response) => {
