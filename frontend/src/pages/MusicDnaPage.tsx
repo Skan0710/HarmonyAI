@@ -1,5 +1,8 @@
 import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
-import { Fingerprint, RotateCcw } from 'lucide-react';
+import { Fingerprint, RotateCcw, Share2 } from 'lucide-react';
+import { Button } from '../components/ui/Button';
+import { shareOrDownloadCard } from '../utils/shareCard';
+import { toast } from '../store/useToastStore';
 import { fetchMusicDnaProfileApi, type MusicDnaProfile, type TasteItem } from '../services/musicIntelligenceService';
 import { ThreeErrorBoundary } from '../components/ThreeErrorBoundary';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
@@ -118,6 +121,26 @@ export const MusicDnaPage: React.FC = () => {
     );
   }
 
+  const handleShareCard = async () => {
+    try {
+      const outcome = await shareOrDownloadCard(
+        {
+          eyebrow: 'My Music DNA',
+          title: formatName(profile.listeningBehavior.listenerArchetype),
+          sections: [
+            { label: 'Top genres', items: (profile.topGenres || []).slice(0, 4).map((i) => formatName(i.name)) },
+            { label: 'Top artists', items: (profile.topArtists || []).slice(0, 4).map((i) => formatName(i.name)) },
+            { label: 'Moods', items: (profile.preferredMoods || []).slice(0, 3).map((i) => formatName(i.name)) },
+          ],
+        },
+        'harmonyai-music-dna.png'
+      );
+      if (outcome === 'downloaded') toast.success('Card downloaded');
+    } catch {
+      toast.error('Could not create the share card');
+    }
+  };
+
   return (
     <div className="pb-16">
       <PageHero
@@ -130,7 +153,12 @@ export const MusicDnaPage: React.FC = () => {
             sound.
           </>
         }
-      />
+      >
+        <Button variant="secondary" size="sm" className="mt-4" onClick={handleShareCard}>
+          <Share2 size={14} />
+          Share card
+        </Button>
+      </PageHero>
 
       <div className="px-5 sm:px-8 lg:px-12 pt-8 grid lg:grid-cols-[1fr_320px] gap-8">
         <div className="relative aspect-[4/3] sm:aspect-[16/10] rounded-[var(--radius-lg)] bg-surface-1 overflow-hidden">
