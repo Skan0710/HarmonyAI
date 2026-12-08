@@ -309,8 +309,9 @@ npm run lint
 # Build frontend production bundle
 npm run build
 
-# Run Playwright End-to-End tests
-npm run test:e2e
+# Run Playwright End-to-End tests (needs the backend on :5000 and a verified
+# test account, since sign-up requires an emailed code)
+E2E_EMAIL=you+e2e@example.com E2E_PASSWORD=... npm run test:e2e
 
 # Run Playwright E2E tests with UI runner
 npm run test:e2e:ui
@@ -414,7 +415,7 @@ This project is licensed under the MIT License. See [LICENSE](LICENSE) for detai
 
 Set `SUPABASE_SERVICE_ROLE_KEY` in `backend/.env` first. The new tables use row-level security, so the backend cannot read them with the anon key.
 
-Run these in the Supabase SQL editor before using the features that need them:
+Run these in the Supabase SQL editor before using the features that need them. `backend/supabase/apply-december-migrations.sql` contains all three in one transaction, ending with a query that confirms they applied:
 
 | Migration | Enables |
 | :--- | :--- |

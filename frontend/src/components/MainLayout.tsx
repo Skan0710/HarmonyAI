@@ -1,8 +1,9 @@
-import React, { useRef, useState } from 'react';
+import React, { Suspense, useRef, useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import { Navbar } from './Navbar';
 import { Sidebar } from './Sidebar';
 import { AmbientBackground } from './ui/AmbientBackground';
+import { PageLoading } from './PageLoading';
 import { useLenis } from '../hooks/useLenis';
 
 export const MainLayout: React.FC = () => {
@@ -18,7 +19,10 @@ export const MainLayout: React.FC = () => {
         <Sidebar mobileOpen={mobileNavOpen} onClose={() => setMobileNavOpen(false)} />
         <main ref={mainRef} className="flex-1 overflow-y-auto pb-28">
           <div>
-            <Outlet />
+            {/* Pages load on demand; the navbar and sidebar stay put while one downloads. */}
+            <Suspense fallback={<PageLoading />}>
+              <Outlet />
+            </Suspense>
           </div>
         </main>
       </div>

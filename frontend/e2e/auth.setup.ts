@@ -3,20 +3,25 @@ import { test as setup, expect } from '@playwright/test';
 const API_BASE = 'http://localhost:5000/api';
 const STORAGE_STATE = 'e2e/.auth/user.json';
 
-// Registers a single throwaway account for the whole suite run (bypassing the
-// UI, directly against the API) so tests never depend on pre-seeded user data
-// and the run only costs one registration call against the backend's rate
-// limiter, no matter how many workers or spec files run.
+// Registration now requires an emailed verification code, so the suite signs in
+// once with an existing, already-verified test account and shares that session
+// across every worker and spec file (one login call against the rate limiter).
+//
+//   E2E_EMAIL=you+e2e@example.com E2E_PASSWORD=... npm run test:e2e
+//
+// Use a dedicated test account: the specs create and delete playlists on it.
 setup('authenticate', async ({ page, request }) => {
-  const email = `e2e-${Date.now()}@harmonyai.test`;
-  const password = 'password123';
+  const email = process.env.E2E_EMAIL;
+  const password = process.env.E2E_PASSWORD;
+  expect(
+    email && password,
+    'Set E2E_EMAIL and E2E_PASSWORD to a verified HarmonyAI test account before running the e2e suite.'
+  ).toBeTruthy();
 
-  const response = await request.post(`${API_BASE}/auth/register`, {
-    data: { name: 'E2E Test User', email, password },
-  });
+  const response = await request.post(`${API_BASE}/auth/login`, { data: { email, password } });
   const body = await response.json();
   const token = body?.data?.token;
-  expect(token, `registration failed: ${JSON.stringify(body)}`).toBeTruthy();
+  expect(token, `login failed (${response.status()}): ${body?.message ?? 'no message'}`).toBeTruthy();
 
   await page.goto('/login');
   await page.evaluate((t) => localStorage.setItem('harmonyai_token', t as string), token);

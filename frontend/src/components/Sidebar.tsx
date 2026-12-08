@@ -58,11 +58,23 @@ const sections: NavSection[] = [
       { to: '/home', label: 'Home', icon: Home, end: true },
       { to: '/discover', label: 'Discover', icon: Compass },
       { to: '/search', label: 'Search', icon: Search },
-      { to: '/lyrics-search', label: 'Search Lyrics', icon: Quote },
-      { to: '/calendar-context', label: 'Calendar Moods', icon: CalendarClock },
       { to: '/genres', label: 'Browse Genres', icon: LayoutGrid },
-      { to: '/notifications', label: 'New Releases', icon: Bell },
-      { to: '/concerts', label: 'Concerts', icon: Ticket },
+      {
+        label: 'More Ways to Find',
+        icon: Quote,
+        items: [
+          { to: '/lyrics-search', label: 'Search Lyrics', icon: Quote },
+          { to: '/calendar-context', label: 'Calendar Moods', icon: CalendarClock },
+        ],
+      },
+      {
+        label: 'Releases & Shows',
+        icon: Bell,
+        items: [
+          { to: '/notifications', label: 'New Releases', icon: Bell },
+          { to: '/concerts', label: 'Concerts', icon: Ticket },
+        ],
+      },
     ],
   },
   {
@@ -77,6 +89,7 @@ const sections: NavSection[] = [
           { to: '/taste-evolution', label: 'Taste Evolution', icon: Fingerprint },
         ],
       },
+      { to: '/year-in-review', label: 'Year in Review', icon: CalendarRange },
     ],
   },
   {
@@ -86,15 +99,20 @@ const sections: NavSection[] = [
       { to: '/playlists', label: 'Playlists', icon: ListMusic },
       { to: '/liked-songs', label: 'Liked Songs', icon: Heart },
       { to: '/history', label: 'Listening History', icon: History },
-      { to: '/year-in-review', label: 'Year in Review', icon: CalendarRange },
     ],
   },
   {
     title: 'Social',
     entries: [
-      { to: '/compare', label: 'Compare Taste', icon: Users },
-      { to: '/listen-together', label: 'Listen Together', icon: Radio },
-      { to: '/integrations', label: 'Scrobbling', icon: Link2 },
+      {
+        label: 'Friends',
+        icon: Users,
+        items: [
+          { to: '/compare', label: 'Compare Taste', icon: Users },
+          { to: '/listen-together', label: 'Listen Together', icon: Radio },
+          { to: '/integrations', label: 'Scrobbling', icon: Link2 },
+        ],
+      },
     ],
   },
   {

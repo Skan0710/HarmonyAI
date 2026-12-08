@@ -1,50 +1,62 @@
-import { useEffect } from 'react';
+import { Suspense, lazy, useEffect, type ComponentType } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { MainLayout } from './components/MainLayout';
 import { AppErrorBoundary } from './components/AppErrorBoundary';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { AdminRoute } from './components/AdminRoute';
-import { HomePage } from './pages/HomePage';
-import { DiscoverPage } from './pages/DiscoverPage';
-import { MusicDnaPage } from './pages/MusicDnaPage';
-import { MusicTwinPage } from './pages/MusicTwinPage';
-import { TasteEvolutionPage } from './pages/TasteEvolutionPage';
-import { MusicLibraryPage } from './pages/MusicLibraryPage';
-import { SearchPage } from './pages/SearchPage';
-import { GenresPage } from './pages/GenresPage';
-import { PlaylistsPage } from './pages/PlaylistsPage';
-import { PlaylistDetailPage } from './pages/PlaylistDetailPage';
-import { AIPlaylistGeneratorPage } from './pages/AIPlaylistGeneratorPage';
-import { AssistantPage } from './pages/AssistantPage';
-import { PreferencesPage } from './pages/PreferencesPage';
-import { ProfilePage } from './pages/ProfilePage';
-import { LikedSongsPage } from './pages/LikedSongsPage';
-import { HistoryPage } from './pages/HistoryPage';
-import { NotificationsPage } from './pages/NotificationsPage';
-import { ConcertsPage } from './pages/ConcertsPage';
-import { LyricSearchPage } from './pages/LyricSearchPage';
-import { CalendarContextPage } from './pages/CalendarContextPage';
-import { TasteComparePage } from './pages/TasteComparePage';
-import { JoinPlaylistPage } from './pages/JoinPlaylistPage';
-import { ListenTogetherPage } from './pages/ListenTogetherPage';
-import { IntegrationsPage } from './pages/IntegrationsPage';
-import { YearInReviewPage } from './pages/YearInReviewPage';
-import { SongDetailPage } from './pages/SongDetailPage';
-import { ArtistDetailPage } from './pages/ArtistDetailPage';
-import { AlbumDetailPage } from './pages/AlbumDetailPage';
-import { AlbumsPage } from './pages/AlbumsPage';
+import { PageLoading } from './components/PageLoading';
 import { ToastContainer } from './components/ui/Toast';
 import { SongContextMenu } from './components/SongContextMenu';
-import { RecommendationEvaluationDashboardPage } from './pages/RecommendationEvaluationDashboardPage';
-import { NotFoundPage } from './pages/NotFoundPage';
+// The pages a first visit lands on stay in the main bundle; the rest load on demand.
+import { HomePage } from './pages/HomePage';
+import { LandingPage } from './pages/LandingPage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
-import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
-import { PrivacyPolicyPage } from './pages/PrivacyPolicyPage';
-import { ThankYouPage } from './pages/ThankYouPage';
-import { FaqPage } from './pages/FaqPage';
-import { LandingPage } from './pages/LandingPage';
-import { SharedPlaylistPage } from './pages/SharedPlaylistPage';
+import { NotFoundPage } from './pages/NotFoundPage';
+
+/** Lazy-loads a page that is a named export. */
+const lazyPage = <K extends string>(
+  load: () => Promise<Record<K, ComponentType>>,
+  name: K
+) => lazy(() => load().then((module) => ({ default: module[name] })));
+
+const DiscoverPage = lazyPage(() => import('./pages/DiscoverPage'), 'DiscoverPage');
+const MusicDnaPage = lazyPage(() => import('./pages/MusicDnaPage'), 'MusicDnaPage');
+const MusicTwinPage = lazyPage(() => import('./pages/MusicTwinPage'), 'MusicTwinPage');
+const TasteEvolutionPage = lazyPage(() => import('./pages/TasteEvolutionPage'), 'TasteEvolutionPage');
+const MusicLibraryPage = lazyPage(() => import('./pages/MusicLibraryPage'), 'MusicLibraryPage');
+const SearchPage = lazyPage(() => import('./pages/SearchPage'), 'SearchPage');
+const GenresPage = lazyPage(() => import('./pages/GenresPage'), 'GenresPage');
+const PlaylistsPage = lazyPage(() => import('./pages/PlaylistsPage'), 'PlaylistsPage');
+const PlaylistDetailPage = lazyPage(() => import('./pages/PlaylistDetailPage'), 'PlaylistDetailPage');
+const AIPlaylistGeneratorPage = lazyPage(() => import('./pages/AIPlaylistGeneratorPage'), 'AIPlaylistGeneratorPage');
+const AssistantPage = lazyPage(() => import('./pages/AssistantPage'), 'AssistantPage');
+const PreferencesPage = lazyPage(() => import('./pages/PreferencesPage'), 'PreferencesPage');
+const ProfilePage = lazyPage(() => import('./pages/ProfilePage'), 'ProfilePage');
+const LikedSongsPage = lazyPage(() => import('./pages/LikedSongsPage'), 'LikedSongsPage');
+const HistoryPage = lazyPage(() => import('./pages/HistoryPage'), 'HistoryPage');
+const NotificationsPage = lazyPage(() => import('./pages/NotificationsPage'), 'NotificationsPage');
+const ConcertsPage = lazyPage(() => import('./pages/ConcertsPage'), 'ConcertsPage');
+const LyricSearchPage = lazyPage(() => import('./pages/LyricSearchPage'), 'LyricSearchPage');
+const CalendarContextPage = lazyPage(() => import('./pages/CalendarContextPage'), 'CalendarContextPage');
+const TasteComparePage = lazyPage(() => import('./pages/TasteComparePage'), 'TasteComparePage');
+const JoinPlaylistPage = lazyPage(() => import('./pages/JoinPlaylistPage'), 'JoinPlaylistPage');
+const ListenTogetherPage = lazyPage(() => import('./pages/ListenTogetherPage'), 'ListenTogetherPage');
+const IntegrationsPage = lazyPage(() => import('./pages/IntegrationsPage'), 'IntegrationsPage');
+const YearInReviewPage = lazyPage(() => import('./pages/YearInReviewPage'), 'YearInReviewPage');
+const SongDetailPage = lazyPage(() => import('./pages/SongDetailPage'), 'SongDetailPage');
+const ArtistDetailPage = lazyPage(() => import('./pages/ArtistDetailPage'), 'ArtistDetailPage');
+const AlbumDetailPage = lazyPage(() => import('./pages/AlbumDetailPage'), 'AlbumDetailPage');
+const AlbumsPage = lazyPage(() => import('./pages/AlbumsPage'), 'AlbumsPage');
+const RecommendationEvaluationDashboardPage = lazyPage(
+  () => import('./pages/RecommendationEvaluationDashboardPage'),
+  'RecommendationEvaluationDashboardPage'
+);
+const ForgotPasswordPage = lazyPage(() => import('./pages/ForgotPasswordPage'), 'ForgotPasswordPage');
+const PrivacyPolicyPage = lazyPage(() => import('./pages/PrivacyPolicyPage'), 'PrivacyPolicyPage');
+const ThankYouPage = lazyPage(() => import('./pages/ThankYouPage'), 'ThankYouPage');
+const FaqPage = lazyPage(() => import('./pages/FaqPage'), 'FaqPage');
+const SharedPlaylistPage = lazyPage(() => import('./pages/SharedPlaylistPage'), 'SharedPlaylistPage');
 import { useAuthStore } from './store/useAuthStore';
 import { useLikedSongsStore } from './store/useLikedSongsStore';
 import { usePreferenceStore } from './store/usePreferenceStore';
@@ -94,6 +106,8 @@ function App() {
     <BrowserRouter>
       <GoogleAnalytics />
       <Analytics />
+      {/* Covers lazy public pages; pages inside MainLayout have their own boundary. */}
+      <Suspense fallback={<PageLoading />}>
       <Routes>
         {/* Landing page always opens first; auth is resolved in the background */}
         <Route
@@ -161,6 +175,7 @@ function App() {
             unknown URL should see a real 404, not get redirected to /login. */}
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
+      </Suspense>
       <MiniPlayer onExpand={() => setFullPlayerOpen(true)} />
       <QueueDrawer />
       <FullPlayer isOpen={isFullPlayerOpen} onClose={() => setFullPlayerOpen(false)} />
