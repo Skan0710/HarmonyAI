@@ -412,6 +412,8 @@ This project is licensed under the MIT License. See [LICENSE](LICENSE) for detai
 
 ## Setup for sharing, alerts, social and lyric features
 
+Set `SUPABASE_SERVICE_ROLE_KEY` in `backend/.env` first. The new tables use row-level security, so the backend cannot read them with the anon key.
+
 Run these in the Supabase SQL editor before using the features that need them:
 
 | Migration | Enables |

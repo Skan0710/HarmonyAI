@@ -5,13 +5,26 @@ import { Database } from '../types/database.types';
 dotenv.config();
 
 const supabaseUrl = process.env.SUPABASE_URL;
-const supabaseAnonKey = process.env.SUPABASE_ANON_KEY;
+// The service-role key bypasses row-level security, which is what lets this
+// trusted server use tables that are locked to everyone else (see
+// migrations/20260912_enable_rls_lockdown.sql). It must never reach the frontend.
+const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+const supabaseKey = serviceRoleKey || process.env.SUPABASE_ANON_KEY;
 
-if (!supabaseUrl || !supabaseAnonKey) {
-  throw new Error('SUPABASE_URL and SUPABASE_ANON_KEY environment variables are required. Set them in your .env file.');
+if (!supabaseUrl || !supabaseKey) {
+  throw new Error('SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (or SUPABASE_ANON_KEY) are required. Set them in your .env file.');
 }
 
-export const supabase = createClient<Database>(supabaseUrl, supabaseAnonKey);
+if (!serviceRoleKey) {
+  console.warn(
+    '[Database] SUPABASE_SERVICE_ROLE_KEY is not set; using the anon key. Tables with row-level security ' +
+      '(notifications, user_integrations, song_lyrics_index) will be unreadable.'
+  );
+}
+
+export const supabase = createClient<Database>(supabaseUrl, supabaseKey, {
+  auth: { persistSession: false, autoRefreshToken: false },
+});
 
 export const checkSupabaseConnection = async (): Promise<boolean> => {
   try {
