@@ -19,7 +19,7 @@ export const CreatePlaylistModal: React.FC<CreatePlaylistModalProps> = ({
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [coverImage, setCoverImage] = useState('');
-  const [visibility, setVisibility] = useState<'public' | 'private'>('public');
+  const [visibility, setVisibility] = useState<'public' | 'private'>('private');
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -164,7 +164,7 @@ export const CreatePlaylistModal: React.FC<CreatePlaylistModalProps> = ({
                       onChange={() => setVisibility('private')}
                       className="accent-accent"
                     />
-                    <span>Private (Only you)</span>
+                    <span>Private (You and collaborators)</span>
                   </label>
                 </div>
               </div>

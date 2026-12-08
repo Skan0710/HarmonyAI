@@ -1,8 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Play, Shuffle, Share2 } from 'lucide-react';
+import { Play, Shuffle, Share2, UserPlus, X } from 'lucide-react';
 import type { Playlist, Song } from '../types/music';
-import { fetchPlaylistByIdApi, removeSongFromPlaylistApi, deletePlaylistApi, updatePlaylistApi } from '../services/playlistService';
+import {
+  fetchPlaylistByIdApi,
+  removeSongFromPlaylistApi,
+  deletePlaylistApi,
+  updatePlaylistApi,
+  createCollaboratorInviteApi,
+  removeCollaboratorApi,
+} from '../services/playlistService';
 import { toast } from '../store/useToastStore';
 import { useAuthStore } from '../store/useAuthStore';
 import { usePlayerStore } from '../store/usePlayerStore';
@@ -63,6 +70,43 @@ export const PlaylistDetailPage: React.FC = () => {
   const isOwner = Boolean(
     playlist && typeof playlist.owner === 'object' && playlist.owner._id === currentUserId
   );
+  const collaborators = playlist?.collaborators ?? [];
+  const isCollaborator = Boolean(
+    playlist?.isCollaborative && collaborators.some((c) => c._id === currentUserId)
+  );
+
+  const handleInvite = async () => {
+    if (!id) return;
+    const { token, error: err } = await createCollaboratorInviteApi(id);
+    if (!token) {
+      toast.error(err || 'Could not create an invite link');
+      return;
+    }
+    const url = `${window.location.origin}/playlists/join/${token}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      toast.success('Invite link copied. It works for 7 days.');
+    } catch {
+      window.prompt('Send this link to a collaborator', url);
+    }
+  };
+
+  const handleRemoveCollaborator = async (userId: string) => {
+    if (!id) return;
+    const leaving = userId === currentUserId;
+    if (!window.confirm(leaving ? 'Leave this playlist?' : 'Remove this collaborator?')) return;
+    const { playlist: updated, error: err } = await removeCollaboratorApi(id, userId);
+    if (err) {
+      toast.error(err);
+      return;
+    }
+    if (leaving) {
+      toast.success('You left the playlist');
+      navigate('/playlists');
+      return;
+    }
+    if (updated) setPlaylist(updated);
+  };
 
   const handleShare = async () => {
     if (!playlist || !id) return;
@@ -264,7 +308,19 @@ export const PlaylistDetailPage: React.FC = () => {
                   <Share2 size={20} />
                 </button>
 
+                {isOwner && playlist.isCollaborative && (
+                  <button
+                    onClick={handleInvite}
+                    className="p-3.5 bg-surface-2 hover:bg-surface-3 text-text-secondary hover:text-text-primary rounded-[var(--radius-lg)] border border-border-default transition-colors cursor-pointer"
+                    title="Copy collaborator invite link"
+                    aria-label="Copy collaborator invite link"
+                  >
+                    <UserPlus size={20} />
+                  </button>
+                )}
+
                 {/* Edit Playlist Button */}
+                {(isOwner || isCollaborator) && (
                 <button
                   onClick={() => setIsEditModalOpen(true)}
                   className="p-3.5 bg-surface-2 hover:bg-accent/80 text-text-secondary hover:text-text-on-accent rounded-[var(--radius-lg)] border border-border-default transition-colors cursor-pointer"
@@ -275,8 +331,10 @@ export const PlaylistDetailPage: React.FC = () => {
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                   </svg>
                 </button>
+                )}
 
                 {/* Delete Playlist Button */}
+                {isOwner && (
                 <button
                   onClick={() => setIsDeleteModalOpen(true)}
                   className="p-3.5 bg-surface-2 hover:bg-danger-wash text-text-tertiary hover:text-danger rounded-[var(--radius-lg)] border border-border-default transition-colors cursor-pointer"
@@ -287,9 +345,47 @@ export const PlaylistDetailPage: React.FC = () => {
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                   </svg>
                 </button>
+                )}
               </div>
             </div>
           </div>
+
+          {(playlist.isCollaborative || collaborators.length > 0) && (
+            <section
+              aria-label="Collaborators"
+              className="bg-surface-1 border border-border-subtle rounded-[var(--radius-lg)] p-4 sm:p-5 space-y-3"
+            >
+              <h2 className="text-xs font-bold uppercase tracking-wider text-text-secondary">Collaborators</h2>
+              {collaborators.length === 0 ? (
+                <p className="text-xs text-text-tertiary">
+                  {isOwner
+                    ? 'No one yet. Use the invite button above to send a link.'
+                    : 'Only the owner can edit this playlist.'}
+                </p>
+              ) : (
+                <ul className="flex flex-wrap gap-2">
+                  {collaborators.map((c) => (
+                    <li
+                      key={c._id}
+                      className="flex items-center gap-2 pl-3 pr-1.5 py-1 rounded-[var(--radius-pill)] bg-surface-2 border border-border-subtle text-xs text-text-secondary"
+                    >
+                      <span>{c._id === currentUserId ? 'You' : c.name || 'Listener'}</span>
+                      {(isOwner || c._id === currentUserId) && (
+                        <button
+                          onClick={() => handleRemoveCollaborator(c._id)}
+                          className="p-1 rounded-full hover:bg-surface-3 hover:text-danger cursor-pointer"
+                          aria-label={c._id === currentUserId ? 'Leave this playlist' : `Remove ${c.name || 'collaborator'}`}
+                          title={c._id === currentUserId ? 'Leave' : 'Remove'}
+                        >
+                          <X size={12} />
+                        </button>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          )}
 
           {/* Playlist Track List */}
           {!playlist.songs || playlist.songs.length === 0 ? (
@@ -349,14 +445,16 @@ export const PlaylistDetailPage: React.FC = () => {
                   </div>
 
                   <div className="col-span-1 text-right">
-                    <button
-                      onClick={(e) => handleRemoveSong(song._id, e)}
-                      className="opacity-0 group-hover:opacity-100 p-1 text-text-tertiary hover:text-danger rounded-[var(--radius-sm)] transition-opacity cursor-pointer"
-                      title="Remove from Playlist"
-                      aria-label="Remove from Playlist"
-                    >
-                      ✕
-                    </button>
+                    {(isOwner || isCollaborator) && (
+                      <button
+                        onClick={(e) => handleRemoveSong(song._id, e)}
+                        className="opacity-0 group-hover:opacity-100 focus:opacity-100 p-1 text-text-tertiary hover:text-danger rounded-[var(--radius-sm)] transition-opacity cursor-pointer"
+                        title="Remove from Playlist"
+                        aria-label="Remove from Playlist"
+                      >
+                        ✕
+                      </button>
+                    )}
                   </div>
                 </div>
               ))}
@@ -367,6 +465,7 @@ export const PlaylistDetailPage: React.FC = () => {
           <EditPlaylistModal
             playlist={playlist}
             isOpen={isEditModalOpen}
+            isOwner={isOwner}
             onClose={() => setIsEditModalOpen(false)}
             onSuccess={(updated) => setPlaylist(updated)}
           />

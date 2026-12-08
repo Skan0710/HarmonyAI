@@ -153,6 +153,32 @@ export const removeSongFromPlaylist = controllerWrapper(async (req: Request, res
   });
 });
 
+export const createCollaboratorInvite = controllerWrapper(async (req: Request, res: Response) => {
+  const user = ensureAuth(req, res);
+  if (!user) return;
+  const data = await PlaylistService.createCollaboratorInvite(req.params.id, user._id.toString());
+  res.status(201).json({ success: true, data });
+});
+
+export const joinPlaylistWithInvite = controllerWrapper(async (req: Request, res: Response) => {
+  const user = ensureAuth(req, res);
+  if (!user) return;
+  const { token } = req.body ?? {};
+  if (!token || typeof token !== 'string' || token.length > 2048) {
+    throw new ControllerError(400, 'An invite token is required');
+  }
+  const playlist = await PlaylistService.joinWithInvite(token, user._id.toString());
+  res.status(200).json({ success: true, message: 'You can now edit this playlist', data: playlist });
+});
+
+export const removeCollaborator = controllerWrapper(async (req: Request, res: Response) => {
+  const user = ensureAuth(req, res);
+  if (!user) return;
+  const { id, userId } = req.params;
+  const playlist = await PlaylistService.removeCollaborator(id, user._id.toString(), userId);
+  res.status(200).json({ success: true, message: 'Collaborator removed', data: playlist });
+});
+
 /**
  * Authenticated AI Playlist Generation API Endpoint
  * Accepts prompt, duration, mood, activity, genre, artist, discovery level, and sequencing options.

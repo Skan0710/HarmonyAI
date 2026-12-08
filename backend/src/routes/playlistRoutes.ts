@@ -9,6 +9,9 @@ import {
   removeSongFromPlaylist,
   generateAIPlaylistEndpoint,
   importPlaylist,
+  createCollaboratorInvite,
+  joinPlaylistWithInvite,
+  removeCollaborator,
 } from '../controllers/playlistController.js';
 import { protect, optionalAuth } from '../middlewares/authMiddleware.js';
 import { perUserAiLimiter } from '../middlewares/aiRateLimiter.js';
@@ -24,6 +27,11 @@ router.post('/generate', protect, hourlyPlaylistLimiter, dailyPlaylistLimiter, g
 
 // CSV import
 router.post('/import', protect, perUserAiLimiter(10, 60 * 60 * 1000), importPlaylist);
+
+// Collaborator invites ('/join' is registered before '/:id' routes)
+router.post('/join', protect, perUserAiLimiter(30, 60 * 60 * 1000), joinPlaylistWithInvite);
+router.post('/:id/collaborators/invite', protect, createCollaboratorInvite);
+router.delete('/:id/collaborators/:userId', protect, removeCollaborator);
 
 // Protected & Public Playlist Routes
 router.post('/', protect, createPlaylist);

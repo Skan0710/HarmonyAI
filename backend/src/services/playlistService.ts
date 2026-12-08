@@ -1,5 +1,28 @@
+import crypto from 'node:crypto';
+import jwt from 'jsonwebtoken';
 import { supabase } from '../config/supabase.js';
 import { ControllerError } from '../utils/controllerHelpers.js';
+
+const COLLAB_INVITE_PURPOSE = 'playlist-collaborator';
+
+/** A key derived for this purpose only, so an invite link can never pass as a login token. */
+const collabInviteKey = (): string => {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) throw new Error('JWT_SECRET environment variable is required.');
+  return crypto.createHmac('sha256', secret).update(COLLAB_INVITE_PURPOSE).digest('hex');
+};
+
+export const createCollaboratorInviteToken = (playlistId: string): string =>
+  jwt.sign({ playlistId, purpose: COLLAB_INVITE_PURPOSE }, collabInviteKey(), { expiresIn: '7d' });
+
+export const readCollaboratorInviteToken = (token: string): string | null => {
+  try {
+    const payload = jwt.verify(token, collabInviteKey()) as { playlistId?: string; purpose?: string };
+    return payload.purpose === COLLAB_INVITE_PURPOSE && payload.playlistId ? payload.playlistId : null;
+  } catch {
+    return null;
+  }
+};
 
 export interface CreatePlaylistInput {
   name: string;
@@ -60,7 +83,7 @@ export class PlaylistService {
         description: data.description || '',
         cover_image: data.coverImage || '',
         owner_id: ownerId,
-        visibility: data.visibility || 'public',
+        visibility: data.visibility || 'private',
         is_collaborative: Boolean(data.isCollaborative),
       })
       .select('*, users!owner_id(*)')
@@ -189,6 +212,10 @@ export class PlaylistService {
       throw new ControllerError(403, 'Only the playlist owner can change its visibility');
     }
 
+    if (!isOwner && data.isCollaborative !== undefined && data.isCollaborative !== existing.isCollaborative) {
+      throw new ControllerError(403, 'Only the playlist owner can turn collaboration on or off');
+    }
+
     const updatePayload: Record<string, any> = { updated_at: new Date().toISOString() };
     if (data.name !== undefined) updatePayload.name = data.name;
     if (data.description !== undefined) updatePayload.description = data.description;
@@ -281,5 +308,66 @@ export class PlaylistService {
       .eq('id', playlistId);
 
     return this.getPlaylistById(playlistId, userId);
+  }
+
+  /** Owner only. Collaboration must be on; switching it off makes every outstanding link useless. */
+  static async createCollaboratorInvite(playlistId: string, userId: string): Promise<{ token: string }> {
+    const existing = await this.getPlaylistById(playlistId, userId);
+    if (!existing) throw new ControllerError(404, 'Playlist not found');
+    const isOwner = existing.owner?._id === userId || existing.owner === userId;
+    if (!isOwner) throw new ControllerError(403, 'Only the playlist owner can invite collaborators');
+    if (!existing.isCollaborative) {
+      throw new ControllerError(400, 'Turn on collaboration for this playlist before inviting people');
+    }
+    return { token: createCollaboratorInviteToken(playlistId) };
+  }
+
+  static async joinWithInvite(token: string, userId: string): Promise<any> {
+    const playlistId = readCollaboratorInviteToken(token);
+    if (!playlistId) throw new ControllerError(400, 'This invite link is invalid or has expired');
+
+    const { data: playlist } = await supabase
+      .from('playlists')
+      .select('id, owner_id, is_collaborative')
+      .eq('id', playlistId)
+      .maybeSingle();
+    if (!playlist) throw new ControllerError(404, 'Playlist not found');
+    if (!playlist.is_collaborative) {
+      throw new ControllerError(403, 'This playlist is no longer accepting collaborators');
+    }
+
+    if (playlist.owner_id !== userId) {
+      const { data: already } = await supabase
+        .from('playlist_collaborators')
+        .select('user_id')
+        .match({ playlist_id: playlistId, user_id: userId })
+        .maybeSingle();
+      if (!already) {
+        const { error } = await supabase
+          .from('playlist_collaborators')
+          .insert({ playlist_id: playlistId, user_id: userId });
+        if (error) throw new Error(`Failed to join playlist: ${error.message}`);
+      }
+    }
+    return this.getPlaylistById(playlistId, userId);
+  }
+
+  /** The owner can remove anyone; a collaborator can only remove themselves. */
+  static async removeCollaborator(playlistId: string, userId: string, collaboratorId: string): Promise<any> {
+    const existing = await this.getPlaylistById(playlistId, userId);
+    if (!existing) throw new ControllerError(404, 'Playlist not found');
+    const isOwner = existing.owner?._id === userId || existing.owner === userId;
+    if (!isOwner && collaboratorId !== userId) {
+      throw new ControllerError(403, 'Only the playlist owner can remove other collaborators');
+    }
+
+    const { error } = await supabase
+      .from('playlist_collaborators')
+      .delete()
+      .match({ playlist_id: playlistId, user_id: collaboratorId });
+    if (error) throw new Error(`Failed to remove collaborator: ${error.message}`);
+
+    // Someone who has just left a private playlist can no longer read it.
+    return isOwner || existing.visibility !== 'private' ? this.getPlaylistById(playlistId, userId) : null;
   }
 }

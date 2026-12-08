@@ -19,6 +19,7 @@ export interface CreatePlaylistParams {
   description?: string;
   coverImage?: string;
   visibility?: 'public' | 'private';
+  isCollaborative?: boolean;
   songs?: string[];
 }
 
@@ -169,6 +170,41 @@ export const removeSongFromPlaylistApi = async (
     method: 'DELETE',
   });
   const res = extractEnvelopeData<Playlist>(response, 'Failed to remove song from playlist');
+  return { playlist: res.data, error: res.error };
+};
+
+export const createCollaboratorInviteApi = async (
+  playlistId: string
+): Promise<{ token: string | null; error: string | null }> => {
+  const response = await apiClient<{ success: boolean; data?: { token: string } }>(
+    `/playlists/${playlistId}/collaborators/invite`,
+    { method: 'POST' }
+  );
+  const res = extractEnvelopeData<{ token: string }>(response, 'Could not create an invite link');
+  return { token: res.data?.token ?? null, error: res.error };
+};
+
+export const joinPlaylistApi = async (
+  token: string
+): Promise<{ playlist: Playlist | null; error: string | null }> => {
+  const response = await apiClient<PlaylistApiResponse>('/playlists/join', {
+    method: 'POST',
+    body: JSON.stringify({ token }),
+  });
+  const res = extractEnvelopeData<Playlist>(response, 'Could not join the playlist');
+  return { playlist: res.data, error: res.error };
+};
+
+/** Returns playlist null when the caller removed themselves from a private playlist. */
+export const removeCollaboratorApi = async (
+  playlistId: string,
+  userId: string
+): Promise<{ playlist: Playlist | null; error: string | null }> => {
+  const response = await apiClient<PlaylistApiResponse>(
+    `/playlists/${playlistId}/collaborators/${encodeURIComponent(userId)}`,
+    { method: 'DELETE' }
+  );
+  const res = extractEnvelopeData<Playlist | null>(response, 'Could not remove the collaborator');
   return { playlist: res.data, error: res.error };
 };
 

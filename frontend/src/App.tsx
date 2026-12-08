@@ -25,6 +25,7 @@ import { ConcertsPage } from './pages/ConcertsPage';
 import { LyricSearchPage } from './pages/LyricSearchPage';
 import { CalendarContextPage } from './pages/CalendarContextPage';
 import { TasteComparePage } from './pages/TasteComparePage';
+import { JoinPlaylistPage } from './pages/JoinPlaylistPage';
 import { ListenTogetherPage } from './pages/ListenTogetherPage';
 import { IntegrationsPage } from './pages/IntegrationsPage';
 import { YearInReviewPage } from './pages/YearInReviewPage';
@@ -129,6 +130,7 @@ function App() {
             <Route path="/genres" element={<GenresPage />} />
             <Route path="/playlists" element={<PlaylistsPage />} />
             <Route path="/playlists/:id" element={<PlaylistDetailPage />} />
+            <Route path="/playlists/join/:token" element={<JoinPlaylistPage />} />
             <Route path="/ai-playlist" element={<AIPlaylistGeneratorPage />} />
             <Route path="/preferences" element={<PreferencesPage />} />
             <Route path="/profile" element={<ProfilePage />} />

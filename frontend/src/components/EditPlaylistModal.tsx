@@ -7,18 +7,22 @@ interface EditPlaylistModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSuccess: (updatedPlaylist: Playlist) => void;
+  /** Visibility and collaboration can only be changed by the owner. */
+  isOwner?: boolean;
 }
 
 export const EditPlaylistModal: React.FC<EditPlaylistModalProps> = ({
   playlist,
   isOpen,
+  isOwner = true,
   onClose,
   onSuccess,
 }) => {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [coverImage, setCoverImage] = useState('');
-  const [visibility, setVisibility] = useState<'public' | 'private'>('public');
+  const [visibility, setVisibility] = useState<'public' | 'private'>('private');
+  const [isCollaborative, setIsCollaborative] = useState(false);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -29,6 +33,7 @@ export const EditPlaylistModal: React.FC<EditPlaylistModalProps> = ({
       setDescription(playlist.description || '');
       setCoverImage(playlist.coverImage || '');
       setVisibility(playlist.visibility || 'public');
+      setIsCollaborative(Boolean(playlist.isCollaborative));
     }
   }, [playlist]);
 
@@ -48,7 +53,7 @@ export const EditPlaylistModal: React.FC<EditPlaylistModalProps> = ({
       name: name.trim(),
       description: description.trim(),
       coverImage: coverImage.trim(),
-      visibility,
+      ...(isOwner ? { visibility, isCollaborative } : {}),
     });
 
     if (err || !updated) {
@@ -128,6 +133,7 @@ export const EditPlaylistModal: React.FC<EditPlaylistModalProps> = ({
             />
           </div>
 
+          {isOwner && (
           <div>
             <label className="block text-xs font-bold text-text-secondary uppercase tracking-wider mb-1.5">
               Visibility Settings
@@ -154,10 +160,23 @@ export const EditPlaylistModal: React.FC<EditPlaylistModalProps> = ({
                   onChange={() => setVisibility('private')}
                   className="accent-accent"
                 />
-                <span>Private (Only you)</span>
+                <span>Private (You and collaborators)</span>
               </label>
             </div>
+            <label className="mt-3 flex items-start gap-2 cursor-pointer text-xs font-medium text-text-secondary">
+              <input
+                type="checkbox"
+                checked={isCollaborative}
+                onChange={(e) => setIsCollaborative(e.target.checked)}
+                className="accent-accent mt-0.5"
+              />
+              <span>
+                Collaborative: people you invite can add and remove songs. While this is off, invite
+                links stop working.
+              </span>
+            </label>
           </div>
+          )}
 
           {/* Form Actions */}
           <div className="flex items-center justify-end gap-3 pt-4 border-t border-border-subtle">

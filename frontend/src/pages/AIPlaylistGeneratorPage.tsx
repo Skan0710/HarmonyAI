@@ -182,7 +182,7 @@ export const AIPlaylistGeneratorPage: React.FC = () => {
       const { playlist, error: createError } = await createPlaylistApi({
         name: result.title || 'AI Generated Playlist',
         description: result.description || 'Curated with HarmonyAI',
-        visibility: 'public',
+        visibility: 'private',
       });
 
       if (createError || !playlist) {
