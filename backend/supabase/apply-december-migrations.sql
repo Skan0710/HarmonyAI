@@ -1,5 +1,5 @@
 -- Paste into the Supabase SQL editor and run once. Safe to re-run: every statement is idempotent.
--- Same content as migrations/20261206*.sql, in order. The backend needs SUPABASE_SERVICE_ROLE_KEY
+-- Same content as migrations/20261206*.sql and 20261208*.sql, in order. The backend needs SUPABASE_SERVICE_ROLE_KEY
 -- set to read these tables, because row-level security is on and there are no policies.
 
 begin;
@@ -53,6 +53,14 @@ create table if not exists song_lyrics_index (
 );
 
 alter table song_lyrics_index enable row level security;
+
+
+-- ===== 20261208_songs_sort_indexes.sql
+-- The song list sorts 250k+ songs; without these it hits the statement timeout.
+create index if not exists idx_songs_published_created_at on public.songs (created_at desc) where is_published;
+create index if not exists idx_songs_published_play_count on public.songs (play_count desc) where is_published;
+create index if not exists idx_songs_published_release_year on public.songs (release_year desc) where is_published;
+create index if not exists idx_songs_published_title on public.songs (title) where is_published;
 
 
 commit;

@@ -43,17 +43,39 @@ export const controllerWrapper = (
       return;
     }
 
-    // Default 500 — never leak raw internals (DB/PostgREST error text, stack
-    // details, etc.) to the client in production; log server-side instead.
-    if (!isProduction) {
-      console.error(error);
+    // A table or column the code expects is missing: the database is behind the
+    // code (a migration has not been run). That is a setup problem, not a crash,
+    // so say what to do instead of returning a bare 500. Services often rethrow
+    // Supabase errors as plain Errors, so the message is checked as well as the code.
+    if (isMissingSchemaError(error)) {
+      console.error('[Database] Missing table or column; run the pending migrations.', error.message);
+      res.status(503).json({
+        success: false,
+        message: 'This feature is not available yet: the database needs an update. Please try again later.',
+        code: 'SCHEMA_NOT_READY',
+      });
+      return;
     }
+
+    // Default 500 — never leak raw internals (DB/PostgREST error text, stack
+    // details, etc.) to the client in production; always log server-side so
+    // production failures are visible in the host's logs.
+    console.error(error);
     res.status(500).json({
       success: false,
       message: isProduction ? 'Internal server error' : error.message || 'Internal server error',
     });
   }
 };
+
+// PGRST205: table not in PostgREST's schema cache; 42P01: undefined table;
+// 42703: undefined column.
+const MISSING_SCHEMA_CODES = new Set(['PGRST205', '42P01', '42703']);
+const MISSING_SCHEMA_MESSAGE = /could not find the table|relation "[^"]+" does not exist|column [\w."]+ does not exist/i;
+
+export const isMissingSchemaError = (error: any): boolean =>
+  Boolean(error) &&
+  (MISSING_SCHEMA_CODES.has(error.code) || MISSING_SCHEMA_MESSAGE.test(String(error.message ?? '')));
 
 /**
  * Custom error class for controllers that need a specific HTTP status code.

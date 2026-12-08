@@ -21,6 +21,7 @@ import adminRecommendationRoutes from './routes/adminRecommendationRoutes.js';
 import assistantRoutes from './routes/assistantRoutes.js';
 import notificationRoutes from './routes/notificationRoutes.js';
 import socialRoutes from './routes/socialRoutes.js';
+import { isMissingSchemaError } from './utils/controllerHelpers.js';
 
 dotenv.config();
 
@@ -136,7 +137,18 @@ app.use((_req: Request, res: Response) => {
 
 // Centralized error handling middleware
 app.use((err: any, _req: Request, res: Response, _next: any) => {
+  if (isMissingSchemaError(err)) {
+    console.error('[Database] Missing table or column; run the pending migrations.', err.message);
+    res.status(503).json({
+      success: false,
+      message: 'This feature is not available yet: the database needs an update. Please try again later.',
+      code: 'SCHEMA_NOT_READY',
+    });
+    return;
+  }
+
   const statusCode = err.statusCode || err.status || 500;
+  if (statusCode >= 500) console.error(err);
 
   // In production, sanitize error messages to avoid leaking internal details
   let message = 'Internal server error';

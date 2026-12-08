@@ -236,7 +236,9 @@ export class SongService {
 
     let q = supabase
       .from('songs')
-      .select('*, artists!songs_artist_id_fkey(*), albums!songs_album_id_fkey(*), genres!songs_genre_id_fkey(*)', { count: 'exact' })
+      // 'estimated' counts exactly for small result sets (a filtered list) and uses the
+      // planner's estimate for huge ones: an exact count of 250k+ songs took ~2s per page.
+      .select('*, artists!songs_artist_id_fkey(*), albums!songs_album_id_fkey(*), genres!songs_genre_id_fkey(*)', { count: 'estimated' })
       .eq('is_published', true);
 
     if (search) {
