@@ -235,8 +235,9 @@ export async function runPersonalMusicTwinServiceTests() {
       isDataSufficient: false,
     });
 
-    assert.strictEqual(coldTwinA.isDataSufficient, false);
-    assert.strictEqual(coldTwinA.confidenceScore, 0.15);
+    // New listeners get a usable starter twin (see 12cb338) at a low confidence.
+    assert.strictEqual(coldTwinA.isDataSufficient, true);
+    assert.strictEqual(coldTwinA.confidenceScore, 0.35);
     assert.strictEqual(coldTwinA.listenerArchetype, 'Balanced Explorer');
     assert.strictEqual(coldTwinA.metadata?.generationSource, 'cold_start_fallback');
 
@@ -250,11 +251,12 @@ export async function runPersonalMusicTwinServiceTests() {
       } as any,
     });
 
-    assert.strictEqual(coldTwinB.isDataSufficient, false);
-    assert.strictEqual(coldTwinB.confidenceScore, 0.15);
-    assert.strictEqual(coldTwinB.listenerArchetype, 'Balanced Explorer');
+    // Sparse DNA is still synthesized rather than replaced by the fallback.
+    assert.strictEqual(coldTwinB.isDataSufficient, true);
+    assert.notStrictEqual(coldTwinB.metadata?.generationSource, 'cold_start_fallback');
+    assert.ok(coldTwinB.confidenceScore > 0 && coldTwinB.confidenceScore <= 1);
 
-    console.log('✓ Test 2 Passed: Insufficient history correctly generated safe fallback Twin with baseline confidence floor.');
+    console.log('✓ Test 2 Passed: Cold start and sparse history produce a safe starter Twin.');
   }
 
   // ---------------------------------------------------------------------------

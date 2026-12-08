@@ -434,6 +434,10 @@ export async function runMusicDnaEvolutionEndpointTests() {
 
       MusicDNASnapshotService.getSnapshots = async () => [];
       MusicDNASnapshotService.getLatestSnapshot = async () => null;
+      // The controller tries to capture baseline snapshots; a brand-new user has nothing to capture.
+      MusicDNASnapshotService.captureCurrentSnapshot = async () => {
+        throw new Error('No listening history to snapshot');
+      };
 
       MusicDNAChangeDetectionService.detectTasteChanges = () => ({
         userId: testUserId,

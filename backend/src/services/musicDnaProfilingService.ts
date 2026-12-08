@@ -267,14 +267,9 @@ export class MusicDNAProfilingService {
       const totalPlayCount = (longItem?.playCount || 0) + (shortItem?.playCount || 0);
 
       // Blended score preserves foundational long-term taste (0.60) while incorporating short-term momentum (0.40)
-      let score = 0;
-      if (longTermScore > 0 && shortTermScore > 0) {
-        score = Number((0.4 * shortTermScore + 0.6 * longTermScore).toFixed(4));
-      } else if (longTermScore > 0) {
-        score = longTermScore;
-      } else {
-        score = shortTermScore;
-      }
+      // Applied to every item, so a genre heard only this week cannot outrank months of listening.
+      // A window with no plays contributes nothing, and the normalization below rescales the result.
+      const score = Number((0.4 * shortTermScore + 0.6 * longTermScore).toFixed(4));
 
       const delta = Number((shortTermScore - longTermScore).toFixed(4));
 

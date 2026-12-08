@@ -101,7 +101,12 @@ export async function runDetailedMusicDNAProfilingTests() {
     const synthwave = profile.topGenres.find((g) => g.name === 'Synthwave');
     assert.ok(synthwave, 'Synthwave must be present in top genres');
     assert.ok(synthwave!.longTermScore > 0, 'Synthwave must have strong long-term foundational score');
-    assert.ok(synthwave!.score > 0.5, 'Synthwave overall blended score must be preserved');
+    // Scores are normalized across genres; the established genre keeps its 60% long-term weight
+    // and outranks the other established genre.
+    assert.ok(synthwave!.score > 0.35, 'Synthwave overall blended score must be preserved');
+    assert.ok(nuDisco.score <= 0.4, 'An emerging genre carries at most the 40% short-term weight');
+    const indie = profile.topGenres.find((g) => g.name === 'Indie Rock')!;
+    assert.ok(synthwave!.score > indie.score, 'Synthwave must outrank Indie Rock');
 
     // Also check through MusicDNAExtractionService unified wrapper
     const profileFromExtraction = MusicDNAExtractionService.generateDetailedProfileFromData(rawInputs, {
