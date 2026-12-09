@@ -58,7 +58,7 @@ export const LyricSearchPage: React.FC = () => {
 
         {error && <p className="text-sm text-danger">{error}</p>}
         {response && response.results.length === 0 && (
-          <p className="text-sm text-text-secondary">No indexed lyrics matched that.</p>
+          <p className="text-sm text-text-secondary">No songs in the catalog matched those lyrics.</p>
         )}
 
         <ul className="space-y-2">
