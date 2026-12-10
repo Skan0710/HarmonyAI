@@ -407,6 +407,80 @@ export class AuthService {
     failedAttemptsByEmail.delete(normalizedEmail);
   }
 
+  static async changePassword(
+    userId: string,
+    currentPassword: string | undefined,
+    newPassword: string
+  ): Promise<void> {
+    const { data: user, error } = await supabase
+      .from('users')
+      .select('id, password_hash')
+      .eq('id', userId)
+      .maybeSingle();
+
+    if (error || !user) {
+      const err = new Error('User account not found.');
+      (err as Error & { statusCode?: number }).statusCode = 404;
+      throw err;
+    }
+
+    if (user.password_hash) {
+      const isMatch = currentPassword
+        ? await bcrypt.compare(currentPassword, user.password_hash)
+        : false;
+      if (!isMatch) {
+        const err = new Error('Current password is incorrect.');
+        (err as Error & { statusCode?: number }).statusCode = 401;
+        throw err;
+      }
+    }
+
+    const newHash = await bcrypt.hash(newPassword, 10);
+    const { error: updateError } = await supabase
+      .from('users')
+      .update({
+        password_hash: newHash,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', user.id);
+
+    if (updateError) {
+      throw new Error(`Failed to update password: ${updateError.message}`);
+    }
+  }
+
+  static async deleteAccount(userId: string, password?: string): Promise<void> {
+    const { data: user, error } = await supabase
+      .from('users')
+      .select('id, email, password_hash')
+      .eq('id', userId)
+      .maybeSingle();
+
+    if (error || !user) {
+      const err = new Error('User account not found.');
+      (err as Error & { statusCode?: number }).statusCode = 404;
+      throw err;
+    }
+
+    if (user.password_hash) {
+      const isMatch = password ? await bcrypt.compare(password, user.password_hash) : false;
+      if (!isMatch) {
+        const err = new Error('Password is incorrect.');
+        (err as Error & { statusCode?: number }).statusCode = 401;
+        throw err;
+      }
+    }
+
+    const { error: deleteError } = await supabase.from('users').delete().eq('id', user.id);
+    if (deleteError) {
+      throw new Error(`Failed to delete account: ${deleteError.message}`);
+    }
+
+    if (user.email) {
+      failedAttemptsByEmail.delete(user.email.toLowerCase());
+    }
+  }
+
   static async login(input: LoginInput): Promise<AuthResult> {
     const { email, password } = input;
     const normalizedEmail = email.toLowerCase().trim();

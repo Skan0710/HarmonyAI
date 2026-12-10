@@ -2,6 +2,8 @@ import { Router } from 'express';
 import {
   getCurrentUser,
   updateCurrentUser,
+  changePassword,
+  deleteCurrentUser,
   getLikedSongs,
   likeSong,
   unlikeSong,
@@ -36,6 +38,8 @@ const router = Router();
 // Protected user profile routes
 router.get('/me', protect, getCurrentUser);
 router.put('/me', protect, updateCurrentUser);
+router.put('/me/password', protect, changePassword);
+router.delete('/me', protect, deleteCurrentUser);
 
 // Music DNA routes
 router.get('/me/music-dna', protect, getMusicDNAProfile);

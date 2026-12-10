@@ -4,6 +4,8 @@ import { ListeningProfileService } from '../services/listeningProfileService.js'
 import { YearInReviewService } from '../services/yearInReviewService.js';
 import { controllerWrapper, ensureAuth, ControllerError } from '../utils/controllerHelpers.js';
 import { isValidHttpUrl } from '../utils/validators.js';
+import { AuthService } from '../services/authService.js';
+import { clearAuthCookie } from '../utils/authCookie.js';
 
 export const getCurrentUser = controllerWrapper(async (req: Request, res: Response) => {
   const user = ensureAuth(req, res);
@@ -61,6 +63,47 @@ export const updateCurrentUser = controllerWrapper(async (req: Request, res: Res
       likedSongs: updatedUser.likedSongs?.map((id: any) => id.toString()) || [],
       createdAt: updatedUser.createdAt,
     },
+  });
+});
+
+export const changePassword = controllerWrapper(async (req: Request, res: Response) => {
+  const user = ensureAuth(req, res);
+  if (!user) return;
+
+  const { currentPassword, newPassword } = req.body;
+
+  if (!newPassword || typeof newPassword !== 'string' || newPassword.length < 8) {
+    throw new ControllerError(400, 'New password must be at least 8 characters long');
+  }
+
+  await AuthService.changePassword(
+    user._id.toString(),
+    typeof currentPassword === 'string' ? currentPassword : undefined,
+    newPassword
+  );
+
+  res.status(200).json({
+    success: true,
+    message: 'Password updated successfully',
+  });
+});
+
+export const deleteCurrentUser = controllerWrapper(async (req: Request, res: Response) => {
+  const user = ensureAuth(req, res);
+  if (!user) return;
+
+  const { password } = req.body || {};
+
+  await AuthService.deleteAccount(
+    user._id.toString(),
+    typeof password === 'string' ? password : undefined
+  );
+
+  clearAuthCookie(res);
+
+  res.status(200).json({
+    success: true,
+    message: 'Account deleted successfully',
   });
 });
 
