@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Heart, ListMusic, History, SlidersHorizontal, LogOut, Mail, CalendarDays, Camera } from 'lucide-react';
+import { Heart, ListMusic, History, SlidersHorizontal, LogOut, Mail, CalendarDays, Camera, KeyRound, Trash2 } from 'lucide-react';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { Seo } from '../components/Seo';
 import { AnimatedLink } from '../components/ui/AnimatedLink';
@@ -12,7 +12,7 @@ import { EditProfilePictureModal } from '../components/EditProfilePictureModal';
 import { ConfirmLogoutModal } from '../components/ConfirmLogoutModal';
 
 export const ProfilePage: React.FC = () => {
-  const { user, logout } = useAuth();
+  const { user, logout, changePassword, deleteAccount } = useAuth();
   const navigate = useNavigate();
   const likedSongs = useLikedSongsStore((state) => state.likedSongs);
 
@@ -21,6 +21,17 @@ export const ProfilePage: React.FC = () => {
   const [isEditModalOpen, setIsEditModalOpen] = useState<boolean>(false);
   const [isConfirmLogoutOpen, setIsConfirmLogoutOpen] = useState<boolean>(false);
   const [avatarError, setAvatarError] = useState<boolean>(false);
+
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [passwordStatus, setPasswordStatus] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [isChangingPassword, setIsChangingPassword] = useState(false);
+
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [deletePassword, setDeletePassword] = useState('');
+  const [deleteText, setDeleteText] = useState('');
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
     setAvatarError(false);
@@ -41,6 +52,42 @@ export const ProfilePage: React.FC = () => {
     setIsConfirmLogoutOpen(false);
     logout();
     navigate('/login', { replace: true });
+  };
+
+  const handleChangePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (newPassword.length < 8) {
+      setPasswordStatus({ type: 'error', text: 'New password must be at least 8 characters long.' });
+      return;
+    }
+    setIsChangingPassword(true);
+    setPasswordStatus(null);
+    const res = await changePassword(currentPassword, newPassword);
+    setIsChangingPassword(false);
+    if (res.ok) {
+      setCurrentPassword('');
+      setNewPassword('');
+      setPasswordStatus({ type: 'success', text: 'Password updated successfully.' });
+    } else {
+      setPasswordStatus({ type: 'error', text: res.error || 'Failed to update password.' });
+    }
+  };
+
+  const handleDeleteAccount = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (deleteText.trim().toUpperCase() !== 'DELETE') {
+      setDeleteError('Type DELETE to confirm account deletion.');
+      return;
+    }
+    setIsDeleting(true);
+    setDeleteError(null);
+    const res = await deleteAccount(deletePassword || undefined);
+    setIsDeleting(false);
+    if (res.ok) {
+      navigate('/login', { replace: true });
+    } else {
+      setDeleteError(res.error || 'Failed to delete account.');
+    }
   };
 
   const getInitials = (name?: string) => {
@@ -183,6 +230,134 @@ export const ProfilePage: React.FC = () => {
           <AnimatedLink to="/preferences" className="text-sm font-medium text-accent hover:text-accent-strong shrink-0">
             Open Preferences
           </AnimatedLink>
+        </div>
+      </div>
+
+      {/* Account & Security */}
+      <div className="px-1 grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <form
+          onSubmit={handleChangePassword}
+          className="bg-surface-1 border border-border-subtle rounded-[var(--radius-lg)] p-6 space-y-4"
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-[var(--radius-md)] bg-accent-wash text-accent flex items-center justify-center shrink-0">
+              <KeyRound size={17} strokeWidth={1.75} />
+            </div>
+            <div>
+              <h3 className="text-sm font-semibold text-text-primary">Change password</h3>
+              <p className="text-xs text-text-tertiary">Leave current password blank if you signed up via Google/Discord</p>
+            </div>
+          </div>
+
+          {passwordStatus && (
+            <div
+              className={`p-3 rounded-[var(--radius-sm)] text-xs ${
+                passwordStatus.type === 'success'
+                  ? 'bg-accent-wash text-accent'
+                  : 'bg-danger-wash text-danger'
+              }`}
+            >
+              {passwordStatus.text}
+            </div>
+          )}
+
+          <div className="space-y-3">
+            <input
+              type="password"
+              value={currentPassword}
+              onChange={(e) => setCurrentPassword(e.target.value)}
+              placeholder="Current password (if set)"
+              autoComplete="current-password"
+              className="w-full px-3.5 py-2.5 bg-surface-2 border border-transparent rounded-[var(--radius-sm)] text-text-primary text-sm focus:outline-none focus:border-border-strong placeholder-text-tertiary"
+            />
+            <input
+              type="password"
+              required
+              minLength={8}
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              placeholder="New password (min 8 characters)"
+              autoComplete="new-password"
+              className="w-full px-3.5 py-2.5 bg-surface-2 border border-transparent rounded-[var(--radius-sm)] text-text-primary text-sm focus:outline-none focus:border-border-strong placeholder-text-tertiary"
+            />
+          </div>
+
+          <button
+            type="submit"
+            disabled={isChangingPassword || newPassword.length < 8}
+            className="px-4 py-2.5 bg-accent hover:bg-accent-strong disabled:opacity-50 text-text-on-accent font-medium text-sm rounded-[var(--radius-pill)] transition-colors cursor-pointer disabled:cursor-not-allowed"
+          >
+            {isChangingPassword ? 'Updating…' : 'Update Password'}
+          </button>
+        </form>
+
+        <div className="bg-surface-1 border border-danger/25 rounded-[var(--radius-lg)] p-6 space-y-4 flex flex-col justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-[var(--radius-md)] bg-danger-wash text-danger flex items-center justify-center shrink-0">
+              <Trash2 size={17} strokeWidth={1.75} />
+            </div>
+            <div>
+              <h3 className="text-sm font-semibold text-text-primary">Delete account</h3>
+              <p className="text-xs text-text-tertiary">Permanently remove your account, playlists, and Music DNA</p>
+            </div>
+          </div>
+
+          {!showDeleteConfirm ? (
+            <div>
+              <button
+                type="button"
+                onClick={() => setShowDeleteConfirm(true)}
+                className="px-4 py-2.5 bg-danger/10 hover:bg-danger/20 text-danger border border-danger/30 font-medium text-sm rounded-[var(--radius-pill)] transition-colors cursor-pointer"
+              >
+                Delete My Account
+              </button>
+            </div>
+          ) : (
+            <form onSubmit={handleDeleteAccount} className="space-y-3">
+              {deleteError && (
+                <div className="p-3 bg-danger-wash rounded-[var(--radius-sm)] text-danger text-xs">
+                  {deleteError}
+                </div>
+              )}
+              <input
+                type="text"
+                required
+                value={deleteText}
+                onChange={(e) => setDeleteText(e.target.value)}
+                placeholder='Type "DELETE" to confirm'
+                className="w-full px-3.5 py-2.5 bg-surface-2 border border-transparent rounded-[var(--radius-sm)] text-text-primary text-sm focus:outline-none focus:border-danger/60 placeholder-text-tertiary"
+              />
+              <input
+                type="password"
+                value={deletePassword}
+                onChange={(e) => setDeletePassword(e.target.value)}
+                placeholder="Password (required if you have a password)"
+                autoComplete="current-password"
+                className="w-full px-3.5 py-2.5 bg-surface-2 border border-transparent rounded-[var(--radius-sm)] text-text-primary text-sm focus:outline-none focus:border-danger/60 placeholder-text-tertiary"
+              />
+              <div className="flex items-center gap-2">
+                <button
+                  type="submit"
+                  disabled={isDeleting || deleteText.trim().toUpperCase() !== 'DELETE'}
+                  className="px-4 py-2 bg-danger hover:opacity-90 disabled:opacity-50 text-white font-medium text-sm rounded-[var(--radius-pill)] transition-opacity cursor-pointer disabled:cursor-not-allowed"
+                >
+                  {isDeleting ? 'Deleting…' : 'Confirm Delete'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowDeleteConfirm(false);
+                    setDeleteText('');
+                    setDeletePassword('');
+                    setDeleteError(null);
+                  }}
+                  className="px-4 py-2 bg-surface-2 hover:bg-surface-3 text-text-secondary text-sm rounded-[var(--radius-pill)] transition-colors cursor-pointer"
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          )}
         </div>
       </div>
 

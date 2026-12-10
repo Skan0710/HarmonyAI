@@ -45,6 +45,8 @@ interface AuthState {
   resendVerification: (email: string) => Promise<boolean>;
   forgotPassword: (email: string) => Promise<boolean>;
   resetPassword: (email: string, code: string, newPassword: string) => Promise<boolean>;
+  changePassword: (currentPassword: string, newPassword: string) => Promise<{ ok: boolean; error?: string }>;
+  deleteAccount: (password?: string) => Promise<{ ok: boolean; error?: string }>;
   clearPendingVerification: () => void;
   logout: () => Promise<void>;
   fetchCurrentUser: () => Promise<void>;
@@ -222,6 +224,44 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
     set({ isLoading: false, error: null });
     return true;
+  },
+
+  changePassword: async (currentPassword, newPassword) => {
+    const response = await apiClient<{ success: boolean; message?: string }>('/users/me/password', {
+      method: 'PUT',
+      body: JSON.stringify({
+        ...(currentPassword ? { currentPassword } : {}),
+        newPassword,
+      }),
+    });
+
+    if (response.error) {
+      return { ok: false, error: response.error };
+    }
+
+    return { ok: true };
+  },
+
+  deleteAccount: async (password) => {
+    const response = await apiClient<{ success: boolean; message?: string }>('/users/me', {
+      method: 'DELETE',
+      body: JSON.stringify(password ? { password } : {}),
+    });
+
+    if (response.error) {
+      return { ok: false, error: response.error };
+    }
+
+    localStorage.removeItem('harmonyai_token');
+    set({
+      user: null,
+      isAuthenticated: false,
+      isLoading: false,
+      isInitializing: false,
+      error: null,
+      pendingVerificationEmail: null,
+    });
+    return { ok: true };
   },
 
   clearPendingVerification: () => set({ pendingVerificationEmail: null, error: null }),
