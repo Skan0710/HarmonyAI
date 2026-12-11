@@ -433,4 +433,12 @@ Scheduled and one-off jobs, run from `backend/`:
 - `npm run features:estimate -- --limit=500`: gives songs their own tempo, energy and mood instead of the genre default. These are Gemini's estimates from title and artist, not audio analysis; unrecognised songs are left unchanged. Try `-- --dry-run` first.
 - `npm run youtube:match -- --limit=90`: matches the most played songs to YouTube videos ahead of time (schedule daily; YouTube allows about 100 searches a day by default).
 
+### Monitoring and backups
+
+- **Error alerts**: set `ERROR_WEBHOOK_URL` in `backend/.env` to a Discord or Slack webhook.
+- **Uptime**: set the repository variable `HEALTH_URL` to your API's `/api/health` address.
+- **Backups**: set the repository secrets `SUPABASE_DB_URL` and `BACKUP_PASSPHRASE`. A daily encrypted dump is kept for 14 days. To restore into an empty database: `gpg -d backup.sql.gz.gpg | gunzip | psql "$TARGET_DB_URL"`.
+
+The app can be installed from the browser menu ("Install app" or "Add to Home Screen").
+
 Listen-together rooms are held in memory, so they need a single backend instance and end on restart.

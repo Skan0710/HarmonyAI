@@ -1,5 +1,6 @@
 import React from 'react';
 import { RefreshCw } from 'lucide-react';
+import { reportError } from '../utils/reportError';
 
 interface Props {
   children: React.ReactNode;
@@ -23,6 +24,7 @@ export class AppErrorBoundary extends React.Component<Props, State> {
 
   componentDidCatch(error: unknown, info: React.ErrorInfo) {
     console.error('Unhandled render error, showing recovery screen.', error, info.componentStack);
+    reportError(error);
   }
 
   render() {

@@ -1,0 +1,46 @@
+name: Database backup
+
+# Needs two repository secrets:
+#   SUPABASE_DB_URL    Supabase > Connect > "Session pooler" connection string
+#   BACKUP_PASSPHRASE  a long random string, also kept somewhere outside GitHub
+# The dump holds user data and artifacts of a public repository can be downloaded
+# by others, so it is encrypted before upload and never stored in plain text.
+on:
+  schedule:
+    - cron: '30 21 * * *' # 03:00 India time
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    env:
+      DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+    steps:
+      - name: Check configuration
+        id: config
+        run: |
+          if [ -z "$DB_URL" ] || [ -z "$PASSPHRASE" ]; then
+            echo "::notice::Backup skipped: set SUPABASE_DB_URL and BACKUP_PASSPHRASE."
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Dump and encrypt
+        if: steps.config.outputs.ready == 'true'
+        run: |
+          set -euo pipefail
+          docker run --rm -e DB_URL postgres:17 sh -c 'pg_dump "$DB_URL" --schema=public --no-owner --no-privileges' \
+            | gzip \
+            | gpg --batch --symmetric --cipher-algo AES256 --passphrase-fd 3 --output backup.sql.gz.gpg 3<<<"$PASSPHRASE"
+
+      - name: Upload
+        if: steps.config.outputs.ready == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: harmonyai-db-${{ github.run_id }}
+          path: backup.sql.gz.gpg
+          retention-days: 14
+          if-no-files-found: error

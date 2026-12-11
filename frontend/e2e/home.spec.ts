@@ -19,10 +19,10 @@ test.describe('Home', () => {
 
     const destinations: [string, string][] = [
       ['Discover', '/discover'],
-      ['Music DNA', '/music-dna'],
-      ['Music Twin', '/music-twin'],
-      ['Taste Evolution', '/taste-evolution'],
-      ['Search', '/search'],
+      ['Library', '/library'],
+      ['Create', '/ai-playlist'],
+      ['Your Sound', '/music-dna'],
+      ['Home', '/home'],
     ];
 
     // On narrow viewports the nav lives behind a hamburger drawer.
@@ -33,7 +33,7 @@ test.describe('Home', () => {
       if (isMobileLayout) {
         await page.getByRole('button', { name: 'Open navigation' }).click();
       }
-      await page.getByRole('link', { name: label }).click();
+      await page.getByRole('navigation', { name: 'Main' }).filter({ visible: true }).getByRole('link', { name: label }).click();
       await expect(page).toHaveURL(new RegExp(path.replace('/', '\\/') + '$'));
     }
   });

@@ -21,6 +21,8 @@ import adminRecommendationRoutes from './routes/adminRecommendationRoutes.js';
 import assistantRoutes from './routes/assistantRoutes.js';
 import notificationRoutes from './routes/notificationRoutes.js';
 import socialRoutes from './routes/socialRoutes.js';
+import clientErrorRoutes from './routes/clientErrorRoutes.js';
+import { reportError } from './utils/errorReporter.js';
 import { isMissingSchemaError } from './utils/controllerHelpers.js';
 import { buildAllowedOrigins, isAllowedOrigin, rejectUntrustedOrigins } from './middlewares/originPolicy.js';
 
@@ -110,6 +112,7 @@ app.use('/api/admin/recommendations', adminRecommendationRoutes);
 app.use('/api/assistant', assistantRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/social', socialRoutes);
+app.use('/api/client-errors', clientErrorRoutes);
 
 // 404 handler for undefined API routes
 app.use((_req: Request, res: Response) => {
@@ -120,7 +123,7 @@ app.use((_req: Request, res: Response) => {
 });
 
 // Centralized error handling middleware
-app.use((err: any, _req: Request, res: Response, _next: any) => {
+app.use((err: any, req: Request, res: Response, _next: any) => {
   if (isMissingSchemaError(err)) {
     console.error('[Database] Missing table or column; run the pending migrations.', err.message);
     res.status(503).json({
@@ -132,7 +135,7 @@ app.use((err: any, _req: Request, res: Response, _next: any) => {
   }
 
   const statusCode = err.statusCode || err.status || 500;
-  if (statusCode >= 500) console.error(err);
+  if (statusCode >= 500) reportError(`${req.method} ${req.path}`, err);
 
   // In production, sanitize error messages to avoid leaking internal details
   let message = 'Internal server error';
@@ -149,6 +152,14 @@ app.use((err: any, _req: Request, res: Response, _next: any) => {
     message,
   });
 });
+
+// Keep Node's crash-and-restart behaviour, but say why first.
+for (const event of ['uncaughtException', 'unhandledRejection'] as const) {
+  process.on(event, async (error: unknown) => {
+    await reportError(event, error);
+    process.exit(1);
+  });
+}
 
 const startServer = async (): Promise<void> => {
   await checkSupabaseConnection();

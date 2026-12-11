@@ -127,12 +127,10 @@ test.describe('Collaborative playlists', () => {
   });
 });
 
-test.describe('Sidebar groups', () => {
-  test('grouped links open and navigate', async ({ page }) => {
+test.describe('Section tabs', () => {
+  test('tabs reach the pages behind a sidebar section', async ({ page }) => {
     await page.goto('/home');
-    const nav = page.getByRole('navigation').first();
-    await nav.getByRole('button', { name: /releases & shows/i }).click();
-    await nav.getByRole('link', { name: /concerts/i }).click();
+    await page.getByRole('navigation', { name: 'Home pages' }).getByRole('link', { name: 'Concerts' }).click();
     await expect(page).toHaveURL(/\/concerts$/);
   });
 });

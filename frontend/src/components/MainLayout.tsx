@@ -2,6 +2,7 @@ import React, { Suspense, useRef, useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import { Navbar } from './Navbar';
 import { Sidebar } from './Sidebar';
+import { SectionTabs } from './SectionTabs';
 import { AmbientBackground } from './ui/AmbientBackground';
 import { PageLoading } from './PageLoading';
 import { useLenis } from '../hooks/useLenis';
@@ -21,6 +22,7 @@ export const MainLayout: React.FC = () => {
         <Sidebar mobileOpen={mobileNavOpen} onClose={() => setMobileNavOpen(false)} />
         <main ref={mainRef} className={`flex-1 overflow-y-auto ${hasVideo ? 'pb-80' : 'pb-28'}`}>
           <div>
+            <SectionTabs />
             {/* Pages load on demand; the navbar and sidebar stay put while one downloads. */}
             <Suspense fallback={<PageLoading />}>
               <Outlet />

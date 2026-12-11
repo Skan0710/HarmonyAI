@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import { IUser } from '../types/domainModels.js';
+import { reportError } from './errorReporter.js';
 
 const isProduction = process.env.NODE_ENV === 'production';
 
@@ -60,7 +61,7 @@ export const controllerWrapper = (
     // Default 500 — never leak raw internals (DB/PostgREST error text, stack
     // details, etc.) to the client in production; always log server-side so
     // production failures are visible in the host's logs.
-    console.error(error);
+    reportError(`${req.method} ${req.path}`, error);
     res.status(500).json({
       success: false,
       message: isProduction ? 'Internal server error' : error.message || 'Internal server error',

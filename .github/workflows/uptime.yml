@@ -1,0 +1,21 @@
+name: Uptime check
+
+# Set the repository variable HEALTH_URL (Settings > Secrets and variables >
+# Actions > Variables), e.g. https://your-api-host/api/health. GitHub emails you
+# when a scheduled run fails. Schedules can run late, so treat this as a basic check.
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  health:
+    if: vars.HEALTH_URL != ''
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the API and database
+        env:
+          HEALTH_URL: ${{ vars.HEALTH_URL }}
+        run: curl --fail --silent --show-error --retry 3 --retry-delay 20 --retry-all-errors --max-time 60 "$HEALTH_URL"

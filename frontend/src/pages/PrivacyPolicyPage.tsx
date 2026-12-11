@@ -24,7 +24,7 @@ const SECTIONS: LegalSection[] = [
   },
   {
     heading: 'Cookies, storage and analytics',
-    body: 'We use a secure, HTTP-only session cookie to keep you signed in, and your browser stores some settings locally (such as recent searches). If you sign in with Google or Discord, a sign-in token is also kept in that storage. We use Vercel Analytics, and Google Analytics where enabled, to count visits and see which pages are used.',
+    body: 'We use a secure, HTTP-only session cookie to keep you signed in, and your browser stores some settings locally (such as recent searches). If you sign in with Google or Discord, a sign-in token is also kept in that storage. We use Vercel Analytics, and Google Analytics where enabled, to count visits and see which pages are used. If the app crashes, the error and the page it happened on are sent to our server and may be forwarded to our private alert channel.',
   },
   {
     heading: 'Keeping and deleting your data',

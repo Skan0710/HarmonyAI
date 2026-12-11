@@ -5,6 +5,7 @@ import { AppErrorBoundary } from './components/AppErrorBoundary';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { AdminRoute } from './components/AdminRoute';
 import { PageLoading } from './components/PageLoading';
+import { OnboardingGate } from './components/OnboardingGate';
 import { ToastContainer } from './components/ui/Toast';
 import { SongContextMenu } from './components/SongContextMenu';
 // The pages a first visit lands on stay in the main bundle; the rest load on demand.
@@ -54,6 +55,7 @@ const RecommendationEvaluationDashboardPage = lazyPage(
 );
 const ForgotPasswordPage = lazyPage(() => import('./pages/ForgotPasswordPage'), 'ForgotPasswordPage');
 const PrivacyPolicyPage = lazyPage(() => import('./pages/PrivacyPolicyPage'), 'PrivacyPolicyPage');
+const WelcomePage = lazyPage(() => import('./pages/WelcomePage'), 'WelcomePage');
 const TermsPage = lazyPage(() => import('./pages/TermsPage'), 'TermsPage');
 const ThankYouPage = lazyPage(() => import('./pages/ThankYouPage'), 'ThankYouPage');
 const FaqPage = lazyPage(() => import('./pages/FaqPage'), 'FaqPage');
@@ -136,7 +138,8 @@ function App() {
         {/* Protected Routes with Unified Nested Layout */}
         <Route element={<ProtectedRoute />}>
           <Route element={<MainLayout />}>
-            <Route path="/home" element={<HomePage />} />
+            <Route path="/home" element={<OnboardingGate><HomePage /></OnboardingGate>} />
+            <Route path="/welcome" element={<WelcomePage />} />
             <Route path="/discover" element={<DiscoverPage />} />
             <Route path="/music-dna" element={<MusicDnaPage />} />
             <Route path="/music-twin" element={<MusicTwinPage />} />

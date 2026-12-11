@@ -25,6 +25,8 @@ setup('authenticate', async ({ page, request }) => {
 
   await page.goto('/login');
   await page.evaluate((t) => localStorage.setItem('harmonyai_token', t as string), token);
+  // A fresh test account would be sent to the welcome step; mark it as seen.
+  await page.evaluate((id) => localStorage.setItem(`harmonyai_onboarded:${id}`, '1'), body.data.user.id);
   await page.goto('/');
   await expect(page.locator('main')).toBeVisible();
 
