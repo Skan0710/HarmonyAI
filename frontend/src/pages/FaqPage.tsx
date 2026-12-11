@@ -7,6 +7,7 @@ import { Breadcrumbs } from '../components/Breadcrumbs';
 import { AnimatedLink } from '../components/ui/AnimatedLink';
 import { StickyMobileCta } from '../components/StickyMobileCta';
 import { useLenis } from '../hooks/useLenis';
+import { SUPPORT } from '../config/support';
 
 const FAQS: { question: string; answer: string }[] = [
   {
@@ -29,8 +30,8 @@ const FAQS: { question: string; answer: string }[] = [
       'Your listening history is used only to personalize your own recommendations. We never sell personal data to third parties — see our Privacy Policy for full details.',
   },
   {
-    question: 'How quickly does support respond?',
-    answer: 'We reply to every support request within 24 hours, every day of the week.',
+    question: 'How do I get help?',
+    answer: `Reach us through ${SUPPORT.label}.`,
   },
 ];
 

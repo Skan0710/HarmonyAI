@@ -1,67 +1,44 @@
 import React from 'react';
-import { AudioLines } from 'lucide-react';
-import { Seo } from '../components/Seo';
-import { PublicFooter } from '../components/PublicFooter';
-import { Breadcrumbs } from '../components/Breadcrumbs';
-import { useLenis } from '../hooks/useLenis';
+import { LegalPage, type LegalSection } from '../components/LegalPage';
 
-const SECTIONS: { heading: string; body: string }[] = [
+const SECTIONS: LegalSection[] = [
   {
     heading: 'What we collect',
-    body: 'When you create a HarmonyAI account we store your name, email address, and a securely hashed password. As you use the app we record your listening activity — plays, skips, likes, and playlists — to build your Music DNA profile and generate recommendations.',
+    body: 'Your name, email address, a hashed password (or the account ID from Google or Discord if you sign in with them) and any profile picture you add. As you use the app we record plays, skips, likes, playlists and favorite artists and genres. If you connect ListenBrainz or Last.fm, we store that connection token encrypted.',
   },
   {
-    heading: 'How we use your data',
-    body: 'Your listening history and preferences are used only to personalize recommendations, playlists, and the Music DNA / Music Twin features inside your own account. We never sell your personal data to third parties.',
+    heading: 'How we use it',
+    body: 'To run your account, personalize recommendations, playlists and your Music DNA, and send the emails you need (such as verification codes) or ask for (such as new-release alerts). We do not sell your personal data.',
   },
   {
-    heading: 'Cookies & sessions',
-    body: 'HarmonyAI uses a single, secure, HTTP-only session cookie to keep you signed in. It cannot be read by JavaScript and is cleared immediately when you log out.',
+    heading: 'Services we share data with',
+    body: 'Supabase stores our database. Google Gemini receives what you type into the assistant, playlist generator or smart search, along with matching songs and a summary of your taste when needed to answer. Brevo delivers our email and receives your email address. LRCLIB receives song titles and artists to find lyrics. Ticketmaster receives artist names and any city you enter for concert listings. ListenBrainz and Last.fm receive what you play, only if you connect them. Calendar files you open for mood suggestions are read in your browser and are not uploaded.',
   },
   {
-    heading: 'Data retention & deletion',
-    body: 'Your data is retained for as long as your account is active. You can request deletion of your account and all associated listening history at any time by contacting support.',
+    heading: 'YouTube',
+    body: 'Music plays through the embedded YouTube player, and we use YouTube API Services to find the video for a song. By playing music you agree to the YouTube Terms of Service. Google may collect information and set cookies through the player, as described in the Google Privacy Policy.',
+    links: [
+      { label: 'YouTube Terms of Service', href: 'https://www.youtube.com/t/terms' },
+      { label: 'Google Privacy Policy', href: 'https://policies.google.com/privacy' },
+    ],
   },
   {
-    heading: 'Contact',
-    body: 'Questions about this policy or your data can be sent to our support team — we respond to every request within 24 hours.',
+    heading: 'Cookies, storage and analytics',
+    body: 'We use a secure, HTTP-only session cookie to keep you signed in, and your browser stores some settings locally (such as recent searches). If you sign in with Google or Discord, a sign-in token is also kept in that storage. We use Vercel Analytics, and Google Analytics where enabled, to count visits and see which pages are used.',
+  },
+  {
+    heading: 'Keeping and deleting your data',
+    body: 'Data is kept while your account exists. You can delete your account yourself from your profile page, which removes your account and listening data. Copies may remain in encrypted backups until those expire.',
   },
 ];
 
-export const PrivacyPolicyPage: React.FC = () => {
-  useLenis();
-  return (
-    <div className="min-h-screen bg-surface-0 flex flex-col items-center p-4 pt-10">
-      <Seo
-        title="Privacy Policy"
-        description="Learn what data HarmonyAI collects, how it's used to power your Music DNA and recommendations, and how to request deletion of your account."
-        path="/privacy-policy"
-      />
-
-      <div className="w-full max-w-2xl">
-        <Breadcrumbs items={[{ label: 'Privacy Policy' }]} />
-
-        <div className="text-center mb-7 mt-4">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-accent-wash text-accent mb-4">
-            <AudioLines size={22} strokeWidth={1.75} />
-          </div>
-          <h1 className="font-display italic text-3xl text-text-primary tracking-tight">
-            Privacy <span className="text-accent not-italic">Policy</span>
-          </h1>
-          <p className="text-xs text-text-tertiary mt-2">Last updated September 2026</p>
-        </div>
-
-        <div className="bg-surface-1 border border-border-subtle rounded-[var(--radius-lg)] p-6 sm:p-8 space-y-6">
-          {SECTIONS.map((section) => (
-            <div key={section.heading}>
-              <h2 className="text-sm font-semibold text-text-primary mb-1.5">{section.heading}</h2>
-              <p className="text-sm text-text-tertiary leading-relaxed">{section.body}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <PublicFooter />
-    </div>
-  );
-};
+export const PrivacyPolicyPage: React.FC = () => (
+  <LegalPage
+    title="Privacy"
+    accentWord="Policy"
+    description="What data HarmonyAI collects, which services it is shared with, and how to delete your account."
+    path="/privacy-policy"
+    updated="December 2026"
+    sections={SECTIONS}
+  />
+);

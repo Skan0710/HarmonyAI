@@ -408,7 +408,7 @@ npm run test:e2e:ui
 
 ## 📄 License
 
-This project is licensed under the MIT License. See [LICENSE](LICENSE) for details..
+This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.
 
 ---
 
@@ -430,6 +430,7 @@ Scheduled and one-off jobs, run from `backend/`:
 
 - `npm run digest:releases`: emails opted-in users their new releases (schedule weekly).
 - `npm run lyrics:index -- --limit=200`: indexes lyrics for songs not yet covered.
+- `npm run features:estimate -- --limit=500`: gives songs their own tempo, energy and mood instead of the genre default. These are Gemini's estimates from title and artist, not audio analysis; unrecognised songs are left unchanged. Try `-- --dry-run` first.
 - `npm run youtube:match -- --limit=90`: matches the most played songs to YouTube videos ahead of time (schedule daily; YouTube allows about 100 searches a day by default).
 
 Listen-together rooms are held in memory, so they need a single backend instance and end on restart.

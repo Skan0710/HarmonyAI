@@ -54,6 +54,7 @@ const RecommendationEvaluationDashboardPage = lazyPage(
 );
 const ForgotPasswordPage = lazyPage(() => import('./pages/ForgotPasswordPage'), 'ForgotPasswordPage');
 const PrivacyPolicyPage = lazyPage(() => import('./pages/PrivacyPolicyPage'), 'PrivacyPolicyPage');
+const TermsPage = lazyPage(() => import('./pages/TermsPage'), 'TermsPage');
 const ThankYouPage = lazyPage(() => import('./pages/ThankYouPage'), 'ThankYouPage');
 const FaqPage = lazyPage(() => import('./pages/FaqPage'), 'FaqPage');
 const SharedPlaylistPage = lazyPage(() => import('./pages/SharedPlaylistPage'), 'SharedPlaylistPage');
@@ -128,6 +129,7 @@ function App() {
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/thank-you" element={<ThankYouPage />} />
         <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+        <Route path="/terms" element={<TermsPage />} />
         <Route path="/faq" element={<FaqPage />} />
         <Route path="/shared/playlists/:id" element={<SharedPlaylistPage />} />
 

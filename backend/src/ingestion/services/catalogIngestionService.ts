@@ -388,7 +388,7 @@ export class CatalogIngestionService {
           audio_features: {
             bpm: defaults.bpm,
             energy: defaults.energy,
-            danceability: Math.round((0.5 + Math.random() * 0.4) * 100) / 100,
+            danceability: 0.65,
             valence: defaults.valence,
             acousticness: defaults.acousticness,
             instrumentalness: defaults.instrumentalness,

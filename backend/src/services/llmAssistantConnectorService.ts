@@ -64,7 +64,7 @@ CRITICAL RULES:
             {
               parts: [
                 { text: systemInstruction },
-                { text: `User Context: userId=${minimalContext.userId || 'anonymous'}\nUser Request: "${prompt}"` },
+                { text: `User Request: "${prompt}"` },
               ],
             },
           ],

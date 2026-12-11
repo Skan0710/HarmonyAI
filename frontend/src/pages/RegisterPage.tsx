@@ -1,12 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { AudioLines } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { Button } from '../components/ui/Button';
 import { AnimatedLink } from '../components/ui/AnimatedLink';
 import { Seo } from '../components/Seo';
 import { PublicFooter } from '../components/PublicFooter';
-import { Testimonials } from '../components/Testimonials';
 import { OAuthButtons } from '../components/OAuthButtons';
 import { EmailVerificationForm } from '../components/EmailVerificationForm';
 
@@ -160,6 +159,12 @@ export const RegisterPage: React.FC = () => {
               </Button>
             </form>
 
+            <p className="text-center text-2xs text-text-tertiary">
+              By creating an account you agree to the{' '}
+              <Link to="/terms" className="underline hover:text-accent">Terms</Link> and{' '}
+              <Link to="/privacy-policy" className="underline hover:text-accent">Privacy Policy</Link>.
+            </p>
+
             <div className="text-center text-xs text-text-tertiary">
               Already have an account?{' '}
               <AnimatedLink to="/login" showArrow={false} className="text-accent hover:text-accent-strong font-medium">
@@ -169,8 +174,6 @@ export const RegisterPage: React.FC = () => {
           </>
         )}
       </div>
-
-      <Testimonials />
 
       <PublicFooter />
     </div>

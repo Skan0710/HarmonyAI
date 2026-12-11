@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { SUPPORT } from '../config/support';
 
 /**
  * Shared footer for public (logged-out) pages — login, register, FAQ,
@@ -15,9 +16,12 @@ export const PublicFooter: React.FC = () => {
         <Link to="/faq" className="hover:text-accent transition-colors">FAQ</Link>
         <span aria-hidden="true">·</span>
         <Link to="/privacy-policy" className="hover:text-accent transition-colors">Privacy Policy</Link>
+        <span aria-hidden="true">·</span>
+        <Link to="/terms" className="hover:text-accent transition-colors">Terms</Link>
       </nav>
       <p className="text-2xs text-text-tertiary/80">
-        Questions? We reply to every support request within 24 hours.
+        Questions?{' '}
+        <a href={SUPPORT.href} className="underline hover:text-accent">Contact us</a>
       </p>
       <p className="text-2xs text-text-tertiary/60">
         &copy; {new Date().getFullYear()} HarmonyAI. All rights reserved.
