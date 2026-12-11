@@ -96,8 +96,6 @@ interface PlayerState {
   replenishAutoplayQueue: (force?: boolean) => Promise<boolean>;
   triggerSmartAutoplay: () => Promise<boolean>;
   prefetchUpcoming: () => void;
-  mediaMode: 'song' | 'video';
-  setMediaMode: (mode: 'song' | 'video') => void;
   isFullPlayerOpen: boolean;
   setFullPlayerOpen: (isOpen: boolean) => void;
   youtubeVideoId: string | null | undefined;
@@ -137,8 +135,6 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
   recentPlayedSongIds: [],
   currentListeningContext: null,
   autoplayError: null,
-  mediaMode: 'song',
-  setMediaMode: (mode) => set({ mediaMode: mode }),
   isFullPlayerOpen: false,
   setFullPlayerOpen: (isOpen) => set({ isFullPlayerOpen: isOpen }),
   youtubeVideoId: undefined,

@@ -15,7 +15,8 @@
     "catalog:ingest": "tsx src/scripts/ingestCatalog.ts",
     "catalog:stats": "tsx src/scripts/checkStats.ts",
     "digest:releases": "tsx src/scripts/sendReleaseDigest.ts",
-    "lyrics:index": "tsx src/scripts/indexLyrics.ts"
+    "lyrics:index": "tsx src/scripts/indexLyrics.ts",
+    "youtube:match": "tsx src/scripts/matchYoutube.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.116.0",

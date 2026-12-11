@@ -15,6 +15,20 @@ interface YoutubeSearchResponse {
  * re-searching on every play.
  */
 export async function searchYoutubeVideoId(title: string, artistName: string): Promise<string | null> {
+  try {
+    return await searchYoutube(title, artistName);
+  } catch {
+    return null;
+  }
+}
+
+export class YoutubeQuotaError extends Error {}
+
+/**
+ * Like searchYoutubeVideoId, but throws on failure so a batch job can tell
+ * "no such video" (null) apart from "the daily quota is used up".
+ */
+export async function searchYoutube(title: string, artistName: string): Promise<string | null> {
   const apiKey = process.env.YOUTUBE_API_KEY;
   if (!apiKey) return null;
 
@@ -28,14 +42,12 @@ export async function searchYoutubeVideoId(title: string, artistName: string): P
     key: apiKey,
   });
 
-  try {
-    const response = await fetch(`${YOUTUBE_SEARCH_ENDPOINT}?${params.toString()}`);
-    if (!response.ok) return null;
-
-    const body = (await response.json()) as YoutubeSearchResponse;
-    const videoId = body.items?.[0]?.id?.videoId;
-    return videoId || null;
-  } catch {
-    return null;
+  const response = await fetch(`${YOUTUBE_SEARCH_ENDPOINT}?${params.toString()}`);
+  if (response.status === 403 || response.status === 429) {
+    throw new YoutubeQuotaError(`YouTube refused the search (${response.status}): quota used up or key not allowed.`);
   }
+  if (!response.ok) throw new Error(`YouTube search failed (${response.status})`);
+
+  const body = (await response.json()) as YoutubeSearchResponse;
+  return body.items?.[0]?.id?.videoId || null;
 }

@@ -5,7 +5,6 @@ import {
   fetchArtistAlbums,
   fetchAlbumTracks,
   upscaleArtwork,
-  AUDIO_SAMPLE_URLS,
   GENRE_AUDIO_DEFAULTS,
   type ITunesTrack,
 } from './seed.js';
@@ -61,7 +60,6 @@ const run = async () => {
     if (genreError || !genreRow) throw new Error('Could not find the hip-hop genre — run the main seed first.');
     const hipHopGenreId = genreRow.id as string;
 
-    let audioIdx = 0;
     let totalNewAlbums = 0;
     let totalNewSongs = 0;
 
@@ -177,8 +175,6 @@ const run = async () => {
         const albumId = existingAlbumByTitle.get(normalizedAlbumTitle);
         for (const { track } of entries) {
           const defaults = GENRE_AUDIO_DEFAULTS[genreSlug] || GENRE_AUDIO_DEFAULTS.pop;
-          const sampleAudioUrl = AUDIO_SAMPLE_URLS[audioIdx % AUDIO_SAMPLE_URLS.length];
-          audioIdx += 1;
           songRows.push({
             title: track.trackName,
             artist_id: artistId,
@@ -186,7 +182,7 @@ const run = async () => {
             genre_id: hipHopGenreId,
             duration: track.trackTimeMillis ? Math.round(track.trackTimeMillis / 1000) : 210,
             cover_image: upscaleArtwork(track.artworkUrl100),
-            audio_url: sampleAudioUrl,
+            audio_url: '', // full-length playback comes from YouTube
             release_year: track.releaseDate ? new Date(track.releaseDate).getFullYear() : null,
             audio_features: {
               bpm: defaults.bpm,

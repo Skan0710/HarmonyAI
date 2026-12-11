@@ -8,7 +8,7 @@ export const ToastContainer: React.FC = () => {
 
   return (
     <div
-      className="fixed bottom-24 sm:bottom-28 right-4 sm:right-8 flex flex-col items-end gap-2.5 pointer-events-none z-[var(--z-toast,80)]"
+      className="fixed top-20 right-4 sm:right-8 flex flex-col items-end gap-2.5 pointer-events-none z-[var(--z-toast,80)]"
       aria-live="polite"
     >
       <AnimatePresence>

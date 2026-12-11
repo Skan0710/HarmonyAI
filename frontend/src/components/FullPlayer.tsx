@@ -66,8 +66,6 @@ export const FullPlayer: React.FC<FullPlayerProps> = ({ isOpen, onClose }) => {
     previousSong,
     toggleQueueOpen,
     setQueueOpen,
-    mediaMode,
-    setMediaMode,
     setVideoSlotRect,
     youtubeVideoId,
   } = usePlayer();
@@ -103,41 +101,35 @@ export const FullPlayer: React.FC<FullPlayerProps> = ({ isOpen, onClose }) => {
     }
   };
 
+  // The YouTube player lives in a portal and is positioned over this slot. A
+  // frame loop follows it through the open animation, scrolling and layout
+  // changes, none of which fire a resize event.
   useEffect(() => {
-    if (!isOpen || mediaMode !== 'video' || !hasVideo) {
+    if (!isOpen || !hasVideo) {
       setVideoSlotRect(null);
       return;
     }
 
-    const updateRect = () => {
-      const el = document.getElementById('fullplayer-video-slot');
-      if (el) {
-        const r = el.getBoundingClientRect();
-        if (r.width > 0 && r.height > 0) {
+    let frame = 0;
+    let last = '';
+    const follow = () => {
+      const r = document.getElementById('fullplayer-video-slot')?.getBoundingClientRect();
+      if (r && r.width > 0 && r.height > 0) {
+        const key = `${r.top},${r.left},${r.width},${r.height}`;
+        if (key !== last) {
+          last = key;
           setVideoSlotRect({ top: r.top, left: r.left, width: r.width, height: r.height });
         }
       }
+      frame = requestAnimationFrame(follow);
     };
-
-    const raf = requestAnimationFrame(() => {
-      updateRect();
-    });
-
-    const el = document.getElementById('fullplayer-video-slot');
-    let ro: ResizeObserver | null = null;
-    if (el) {
-      ro = new ResizeObserver(updateRect);
-      ro.observe(el);
-    }
-    window.addEventListener('resize', updateRect);
+    follow();
 
     return () => {
-      cancelAnimationFrame(raf);
-      ro?.disconnect();
-      window.removeEventListener('resize', updateRect);
+      cancelAnimationFrame(frame);
       setVideoSlotRect(null);
     };
-  }, [isOpen, mediaMode, hasVideo, setVideoSlotRect]);
+  }, [isOpen, hasVideo, setVideoSlotRect]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -223,62 +215,40 @@ export const FullPlayer: React.FC<FullPlayerProps> = ({ isOpen, onClose }) => {
                 <div className="w-9 h-9" aria-hidden="true" />
               </div>
 
-              <div className="flex-1 flex flex-col items-center justify-center min-h-0 gap-3.5 sm:gap-6 max-w-md mx-auto w-full py-1">
-                {/* Song / Video / Lyrics View Mode Toggle Pill */}
+              <div className="flex-1 flex flex-col items-center [justify-content:safe_center] overflow-y-auto min-h-0 gap-3.5 sm:gap-6 max-w-md mx-auto w-full py-1">
+                {/* Player / Lyrics toggle */}
                 <div className="flex items-center p-1 bg-surface-2/90 backdrop-blur rounded-full border border-border-subtle shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setShowLyrics(false);
-                      setMediaMode('song');
-                    }}
-                    className={`flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-medium transition-all cursor-pointer ${
-                      !showLyrics && mediaMode === 'song'
-                        ? 'bg-surface-3 text-text-primary shadow-sm font-semibold'
-                        : 'text-text-tertiary hover:text-text-secondary'
-                    }`}
-                  >
-                    <Music size={13} strokeWidth={2} />
-                    <span>Song</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (hasVideo) {
-                        setShowLyrics(false);
-                        setMediaMode('video');
-                      }
-                    }}
-                    disabled={!hasVideo}
-                    className={`flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-medium transition-all ${
-                      !hasVideo
-                        ? 'opacity-40 cursor-not-allowed text-text-tertiary'
-                        : !showLyrics && mediaMode === 'video'
-                        ? 'bg-surface-3 text-text-primary shadow-sm font-semibold cursor-pointer'
-                        : 'text-text-tertiary hover:text-text-secondary cursor-pointer'
-                    }`}
-                    title={hasVideo ? 'Watch Video' : 'No video available for this track'}
-                  >
-                    <Film size={13} strokeWidth={2} />
-                    <span>Video</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setShowLyrics(true)}
-                    className={`flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-medium transition-all cursor-pointer ${
-                      showLyrics
-                        ? 'bg-surface-3 text-text-primary shadow-sm font-semibold'
-                        : 'text-text-tertiary hover:text-text-secondary'
-                    }`}
-                  >
-                    <Mic2 size={13} strokeWidth={2} />
-                    <span>Lyrics</span>
-                  </button>
+                  {[
+                    { lyrics: false, label: hasVideo ? 'Video' : 'Song', Icon: hasVideo ? Film : Music },
+                    { lyrics: true, label: 'Lyrics', Icon: Mic2 },
+                  ].map(({ lyrics, label, Icon }) => (
+                    <button
+                      key={label}
+                      type="button"
+                      onClick={() => setShowLyrics(lyrics)}
+                      aria-pressed={showLyrics === lyrics}
+                      className={`flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-medium transition-all cursor-pointer ${
+                        showLyrics === lyrics
+                          ? 'bg-surface-3 text-text-primary shadow-sm font-semibold'
+                          : 'text-text-tertiary hover:text-text-secondary'
+                      }`}
+                    >
+                      <Icon size={13} strokeWidth={2} />
+                      <span>{label}</span>
+                    </button>
+                  ))}
                 </div>
 
-                {/* Media Container: Lyrics, 16:9 Video Slot, or Square Cover Art */}
+                {/* The video stays on screen even while lyrics are open. */}
+                {hasVideo && (
+                  <div
+                    id="fullplayer-video-slot"
+                    className="w-full sm:max-w-md aspect-video min-h-[200px] rounded-[var(--radius-lg)] overflow-hidden bg-black shadow-[var(--shadow-lg)] shrink-0"
+                  />
+                )}
+
                 {showLyrics ? (
-                  <div className="w-full max-w-[min(88vw,380px)] sm:max-w-md h-[270px] sm:h-[340px] rounded-[var(--radius-lg)] bg-surface-1/80 border border-border-subtle p-4 shadow-[var(--shadow-lg)] shrink overflow-hidden flex flex-col">
+                  <div className="w-full max-w-[min(88vw,380px)] sm:max-w-md h-[150px] sm:h-[240px] rounded-[var(--radius-lg)] bg-surface-1/80 border border-border-subtle p-4 shadow-[var(--shadow-lg)] shrink-0 overflow-hidden flex flex-col">
                     <LyricsPanel
                       songId={currentSong._id}
                       currentTime={displayTime}
@@ -287,20 +257,17 @@ export const FullPlayer: React.FC<FullPlayerProps> = ({ isOpen, onClose }) => {
                       className="flex-1"
                     />
                   </div>
-                ) : mediaMode === 'video' && hasVideo ? (
-                  <div
-                    id="fullplayer-video-slot"
-                    className="w-full max-w-[min(88vw,380px)] sm:max-w-md aspect-video rounded-[var(--radius-lg)] overflow-hidden bg-black shadow-[var(--shadow-lg)] shrink"
-                  />
                 ) : (
-                  <div className="w-full max-w-[min(65vw,270px)] sm:max-w-sm max-h-[35vh] sm:max-h-none aspect-square rounded-[var(--radius-lg)] overflow-hidden shadow-[var(--shadow-lg)] shrink">
-                    <img
-                      src={cover}
-                      alt={currentSong.title}
-                      onError={() => setImgError(true)}
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
+                  !hasVideo && (
+                    <div className="w-full max-w-[min(65vw,270px)] sm:max-w-sm max-h-[35vh] sm:max-h-none aspect-square rounded-[var(--radius-lg)] overflow-hidden shadow-[var(--shadow-lg)] shrink">
+                      <img
+                        src={cover}
+                        alt={currentSong.title}
+                        onError={() => setImgError(true)}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                  )
                 )}
 
                 <div className="flex items-center justify-between w-full gap-3 px-1">
@@ -426,7 +393,7 @@ export const FullPlayer: React.FC<FullPlayerProps> = ({ isOpen, onClose }) => {
                   </IconButton>
                 </div>
 
-                <PlaybackOptions />
+                {!showLyrics && <PlaybackOptions />}
 
                 {hasRecommendationInfo && (
                   <button

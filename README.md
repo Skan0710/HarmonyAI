@@ -85,7 +85,7 @@ The entire backend is powered by **Supabase (PostgreSQL)** with Row Level Securi
 
 ### 14. 🔒 Enterprise Security & Database Architecture
 - **Supabase (PostgreSQL)**: Clean relational schema with Row Level Security (RLS) policies enforcing strict user-data isolation.
-- **httpOnly Secure Cookies**: JWT session tokens stored in `httpOnly`, `SameSite=Lax` cookies (with `Secure` in production) to mitigate XSS risks.
+- **httpOnly Secure Cookies**: JWT session tokens stored in `httpOnly`, cookies (`SameSite=Lax` in development, `SameSite=None; Secure` in production) to mitigate XSS risks.
 - **HTTPS Enforcement**: Automatic HTTP-to-HTTPS redirect in production environments via proxy-aware `x-forwarded-proto`.
 - **Defense-in-Depth Rate Limiting**: Tiered express rate-limiters with IPv6-safe key generators across authentication, general API routes, and per-user LLM endpoints.
 - **PostgREST Injection Protection**: Strict input sanitization and character escaping for all Supabase filter queries.
@@ -395,7 +395,8 @@ npm run test:e2e:ui
 
 ## 🔒 Security & Defense-in-Depth
 
-- **Token Protection**: JWTs are stored inside `httpOnly`, `SameSite=Lax` cookies, neutralizing malicious scripts from accessing authentication tokens.
+- **Token Protection**: JWTs are stored inside `httpOnly` cookies, so page scripts cannot read them.
+- **Origin Allowlist**: In production only exact origins (`CORS_ORIGIN`, `FRONTEND_URL`) are trusted, and state-changing requests from any other origin are rejected.
 - **Strict HTTPS**: Enforces HTTPS redirection in production environments via proxy-aware `x-forwarded-proto` headers.
 - **Row-Level Security (RLS)**: Database tables enforce PostgreSQL RLS policies to safeguard multi-tenant data boundaries.
 - **Granular Rate Limiting**: Dedicated rate limits for login attempts, registration, admin evaluation, and LLM queries with IPv6-safe subnet key generation.
@@ -429,5 +430,6 @@ Scheduled and one-off jobs, run from `backend/`:
 
 - `npm run digest:releases`: emails opted-in users their new releases (schedule weekly).
 - `npm run lyrics:index -- --limit=200`: indexes lyrics for songs not yet covered.
+- `npm run youtube:match -- --limit=90`: matches the most played songs to YouTube videos ahead of time (schedule daily; YouTube allows about 100 searches a day by default).
 
 Listen-together rooms are held in memory, so they need a single backend instance and end on restart.

@@ -22,6 +22,7 @@ import assistantRoutes from './routes/assistantRoutes.js';
 import notificationRoutes from './routes/notificationRoutes.js';
 import socialRoutes from './routes/socialRoutes.js';
 import { isMissingSchemaError } from './utils/controllerHelpers.js';
+import { buildAllowedOrigins, isAllowedOrigin, rejectUntrustedOrigins } from './middlewares/originPolicy.js';
 
 dotenv.config();
 
@@ -49,32 +50,13 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 });
 
 // --- CORS Configuration ---
-const defaultOrigins = [
-  'https://harmony-ai-phi.vercel.app',
-  'https://harmonyai.app',
-  'http://localhost:3000',
-  'http://localhost:5173',
-];
-
-const envOrigins = process.env.CORS_ORIGIN
-  ? process.env.CORS_ORIGIN.split(',')
-      .map((o) => o.trim().replace(/^["']|["']$/g, '').replace(/\/+$/, ''))
-      .filter(Boolean)
-  : [];
-
-const allowedOrigins = Array.from(new Set([...defaultOrigins, ...envOrigins]));
+const allowedOrigins = buildAllowedOrigins();
 
 app.use(
   cors({
     origin: (origin, callback) => {
       // Allow requests with no origin (mobile apps, curl, server-to-server)
-      if (!origin) return callback(null, true);
-      const cleanOrigin = origin.replace(/\/+$/, '');
-      if (
-        allowedOrigins.includes(cleanOrigin) ||
-        cleanOrigin.endsWith('.vercel.app') ||
-        !isProduction
-      ) {
+      if (!origin || isAllowedOrigin(origin, allowedOrigins, isProduction)) {
         return callback(null, true);
       }
       console.warn(`[CORS] Rejected origin: ${origin}`);
@@ -85,6 +67,8 @@ app.use(
     allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'Accept'],
   })
 );
+
+app.use(rejectUntrustedOrigins(allowedOrigins, isProduction));
 
 // --- Body Parsing with Size Limits ---
 app.use(express.json({ limit: '1mb' }));

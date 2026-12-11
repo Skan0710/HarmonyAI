@@ -12,7 +12,7 @@ import {
   IngestionTrack,
   IngestionAlbum,
 } from '../types.js';
-import { AUDIO_SAMPLE_URLS, GENRE_AUDIO_DEFAULTS } from '../../seed.js';
+import { GENRE_AUDIO_DEFAULTS } from '../../seed.js';
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -335,7 +335,6 @@ export class CatalogIngestionService {
     const collectionIds = selectedAlbums.map((a) => a.itunesCollectionId).filter((id): id is number => Boolean(id));
     const batchTracksMap = await itunes.fetchBatchAlbumsTracks(collectionIds, artistName, genreKey);
 
-    let audioIdx = 0;
     const pendingSongs: any[] = [];
 
     for (const album of selectedAlbums) {
@@ -377,9 +376,6 @@ export class CatalogIngestionService {
         const defaults =
           GENRE_AUDIO_DEFAULTS[genreKey.toLowerCase()] ||
           GENRE_AUDIO_DEFAULTS.pop;
-        const sampleAudioUrl = AUDIO_SAMPLE_URLS[audioIdx % AUDIO_SAMPLE_URLS.length];
-        audioIdx++;
-
         const songRow = {
           title: track.title,
           artist_id: artistId,
@@ -387,7 +383,7 @@ export class CatalogIngestionService {
           genre_id: genreId,
           duration: track.duration,
           cover_image: track.coverImage || album.coverImage || '',
-          audio_url: sampleAudioUrl,
+          audio_url: '', // full-length playback comes from YouTube
           release_year: track.releaseYear || album.releaseYear || null,
           audio_features: {
             bpm: defaults.bpm,

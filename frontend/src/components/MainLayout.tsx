@@ -5,11 +5,13 @@ import { Sidebar } from './Sidebar';
 import { AmbientBackground } from './ui/AmbientBackground';
 import { PageLoading } from './PageLoading';
 import { useLenis } from '../hooks/useLenis';
+import { usePlayerStore } from '../store/usePlayerStore';
 
 export const MainLayout: React.FC = () => {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const mainRef = useRef<HTMLElement>(null);
   useLenis(mainRef);
+  const hasVideo = usePlayerStore((state) => Boolean(state.youtubeVideoId));
 
   return (
     <div className="flex flex-col h-screen text-text-primary">
@@ -17,7 +19,7 @@ export const MainLayout: React.FC = () => {
       <Navbar onMenuClick={() => setMobileNavOpen(true)} />
       <div className="flex flex-1 overflow-hidden">
         <Sidebar mobileOpen={mobileNavOpen} onClose={() => setMobileNavOpen(false)} />
-        <main ref={mainRef} className="flex-1 overflow-y-auto pb-28">
+        <main ref={mainRef} className={`flex-1 overflow-y-auto ${hasVideo ? 'pb-80' : 'pb-28'}`}>
           <div>
             {/* Pages load on demand; the navbar and sidebar stay put while one downloads. */}
             <Suspense fallback={<PageLoading />}>

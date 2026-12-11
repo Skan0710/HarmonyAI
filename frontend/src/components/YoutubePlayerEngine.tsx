@@ -16,12 +16,14 @@ interface YoutubePlayerEngineProps {
   onTimeUpdate: (seconds: number) => void;
   onDuration: (seconds: number) => void;
   onEnded: () => void;
+  onPlayStateChange: (isPlaying: boolean) => void;
   onReady: () => void;
   onError: () => void;
 }
 
 const YT_STATE_ENDED = 0;
 const YT_STATE_PLAYING = 1;
+const YT_STATE_PAUSED = 2;
 
 /**
  * Real, full-length audio via the official YouTube IFrame Player API —
@@ -39,7 +41,7 @@ const YT_STATE_PLAYING = 1;
  * which avoids unmounting the portal when a video id is already cached).
  */
 export const YoutubePlayerEngine = forwardRef<PlaybackEngineHandle, YoutubePlayerEngineProps>(
-  ({ videoId, isPlaying, volume, isMuted, playbackRate, onTimeUpdate, onDuration, onEnded, onReady, onError }, ref) => {
+  ({ videoId, isPlaying, volume, isMuted, playbackRate, onTimeUpdate, onDuration, onEnded, onPlayStateChange, onReady, onError }, ref) => {
     const containerRef = useRef<HTMLDivElement | null>(null);
     const playerRef = useRef<YoutubePlayer | null>(null);
     const pollRef = useRef<number | null>(null);
@@ -60,6 +62,8 @@ export const YoutubePlayerEngine = forwardRef<PlaybackEngineHandle, YoutubePlaye
     onDurationRef.current = onDuration;
     const onEndedRef = useRef(onEnded);
     onEndedRef.current = onEnded;
+    const onPlayStateChangeRef = useRef(onPlayStateChange);
+    onPlayStateChangeRef.current = onPlayStateChange;
     const onReadyRef = useRef(onReady);
     onReadyRef.current = onReady;
     const onErrorRef = useRef(onError);
@@ -133,6 +137,10 @@ export const YoutubePlayerEngine = forwardRef<PlaybackEngineHandle, YoutubePlaye
               if (event.data === YT_STATE_ENDED) onEndedRef.current();
               // YouTube resets speed when a new video loads.
               if (event.data === YT_STATE_PLAYING) event.target.setPlaybackRate(latestRateRef.current);
+              // The video can be paused or resumed by clicking it; keep the
+              // app's play button in step.
+              if (event.data === YT_STATE_PLAYING) onPlayStateChangeRef.current(true);
+              if (event.data === YT_STATE_PAUSED) onPlayStateChangeRef.current(false);
               const dur = event.target?.getDuration?.();
               if (dur && dur > 0) {
                 onDurationRef.current(dur);

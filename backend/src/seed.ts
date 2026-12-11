@@ -4,22 +4,6 @@ import { GenreService } from './services/genreService.js';
 
 dotenv.config();
 
-// Fallback audio, used only if YouTube resolution ever fails for a song.
-// Real playback comes from the YouTube IFrame Player API, resolved lazily
-// per song (title + artist search) on first play and cached on the row.
-export const AUDIO_SAMPLE_URLS = [
-  'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3',
-  'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3',
-  'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3',
-  'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3',
-  'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3',
-  'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-6.mp3',
-  'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-7.mp3',
-  'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3',
-  'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-9.mp3',
-  'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-10.mp3',
-];
-
 // Real, well-known recording artists. For each, we pull their actual iTunes
 // catalog (real titles, real albums, real cover art, real durations/release
 // years) instead of hand-picking one or two singles — this is what lets the
@@ -626,7 +610,6 @@ const seedDatabase = async () => {
     // 5. Seed real Songs, using each song's own real cover art
     console.log('🎶 Seeding real Songs...');
     const songRows: any[] = [];
-    let audioIdx = 0;
     for (const { track, genreSlug } of resolved) {
       const artistId = artistMap.get(track.artistName);
       const genreId = genreMap.get(genreSlug);
@@ -640,9 +623,6 @@ const seedDatabase = async () => {
       const defaults = GENRE_AUDIO_DEFAULTS[genreSlug] || GENRE_AUDIO_DEFAULTS.pop;
       const releaseYear = track.releaseDate ? new Date(track.releaseDate).getFullYear() : null;
       const duration = track.trackTimeMillis ? Math.round(track.trackTimeMillis / 1000) : 210;
-      const sampleAudioUrl = AUDIO_SAMPLE_URLS[audioIdx % AUDIO_SAMPLE_URLS.length];
-      audioIdx += 1;
-
       songRows.push({
         title: track.trackName,
         artist_id: artistId,
@@ -650,7 +630,7 @@ const seedDatabase = async () => {
         genre_id: genreId,
         duration,
         cover_image: upscaleArtwork(track.artworkUrl100),
-        audio_url: sampleAudioUrl,
+        audio_url: '', // full-length playback comes from YouTube
         release_year: releaseYear,
         audio_features: {
           bpm: defaults.bpm,

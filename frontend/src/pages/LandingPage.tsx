@@ -83,7 +83,7 @@ const FALLBACK_DEMO_TRACKS: Song[] = [
     duration: 194,
     playCount: 14230,
     coverImage: 'https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/ba/1e/05/ba1e058e-5637-e53c-563c-f5b9a1a6c344/20UM1IM18331.rgb.jpg/600x600bb.jpg',
-    audioUrl: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-7.mp3',
+    audioUrl: '',
   },
   {
     _id: '3ee1daa4-9a71-4174-aaa6-b18fc74638c0',
@@ -94,7 +94,7 @@ const FALLBACK_DEMO_TRACKS: Song[] = [
     duration: 176,
     playCount: 28400,
     coverImage: 'https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/38/e4/6d/38e46daf-d479-996a-118f-0357082b1941/26UMGIM72467.rgb.jpg/600x600bb.jpg',
-    audioUrl: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3',
+    audioUrl: '',
   },
   {
     _id: '022e8f1e-47a1-4d55-aaab-2d823aba833f',
@@ -105,7 +105,7 @@ const FALLBACK_DEMO_TRACKS: Song[] = [
     duration: 135,
     playCount: 19820,
     coverImage: 'https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/ba/1e/05/ba1e058e-5637-e53c-563c-f5b9a1a6c344/20UM1IM18331.rgb.jpg/600x600bb.jpg',
-    audioUrl: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-7.mp3',
+    audioUrl: '',
   },
   {
     _id: '061517d7-0630-427d-b499-a7347f2dda28',
@@ -116,7 +116,7 @@ const FALLBACK_DEMO_TRACKS: Song[] = [
     duration: 201,
     playCount: 42100,
     coverImage: 'https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/50/f7/a3/50f7a39d-3bd5-28e9-0264-532f08b5b810/886446074726.jpg/600x600bb.jpg',
-    audioUrl: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3',
+    audioUrl: '',
   },
   {
     _id: '87c51bba-bf1f-4163-a1c7-240ed84cc128',
@@ -127,7 +127,7 @@ const FALLBACK_DEMO_TRACKS: Song[] = [
     duration: 209,
     playCount: 16750,
     coverImage: 'https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/fe/fc/f3/fefcf31a-4a86-9cc7-8e8e-9b777e6c6a40/25UMGIM46212.rgb.jpg/600x600bb.jpg',
-    audioUrl: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3',
+    audioUrl: '',
   },
   {
     _id: 'ba02ce9f-92ff-48d9-bef2-5de1be6d5c3d',
@@ -138,7 +138,7 @@ const FALLBACK_DEMO_TRACKS: Song[] = [
     duration: 151,
     playCount: 31050,
     coverImage: 'https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/fe/fc/f3/fefcf31a-4a86-9cc7-8e8e-9b777e6c6a40/25UMGIM46212.rgb.jpg/600x600bb.jpg',
-    audioUrl: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3',
+    audioUrl: '',
   },
 ];
 

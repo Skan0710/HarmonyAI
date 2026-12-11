@@ -30,6 +30,7 @@ import { getCachedVideoId, resolveVideoId } from '../lib/youtubeVideoIdCache';
 import { useSleepTimerStore } from '../store/useSleepTimerStore';
 import { scrobbleApi } from '../services/socialService';
 import { PlaybackOptions } from './PlaybackOptions';
+import { playableAudioUrl } from '../utils/audio';
 
 interface MiniPlayerProps {
   onExpand?: () => void;
@@ -45,7 +46,6 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({ onExpand }) => {
   const [scrubTime, setScrubTime] = useState<number | null>(null);
 
   const navigate = useNavigate();
-  const mediaMode = usePlayerStore((state) => state.mediaMode);
   const isFullPlayerOpen = usePlayerStore((state) => state.isFullPlayerOpen);
   const videoSlotRect = usePlayerStore((state) => state.videoSlotRect);
   const playbackRate = usePlayerStore((state) => state.playbackRate);
@@ -85,42 +85,12 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({ onExpand }) => {
     toggleQueueOpen,
   } = usePlayer();
 
-  const miniArtworkRef = useRef<HTMLDivElement | null>(null);
   const hasRecordedListenRef = useRef<string | null>(null);
   const hasScrobbledRef = useRef<string | null>(null);
-  const [miniSlotRect, setMiniSlotRect] = useState<{ top: number; left: number; width: number; height: number } | null>(null);
 
   useEffect(() => {
     hasRecordedListenRef.current = null;
     hasScrobbledRef.current = null;
-  }, [currentSong?._id]);
-
-  useEffect(() => {
-    const updateMiniRect = () => {
-      if (miniArtworkRef.current) {
-        const rect = miniArtworkRef.current.getBoundingClientRect();
-        if (rect.width > 0 && rect.height > 0) {
-          setMiniSlotRect({
-            top: rect.top,
-            left: rect.left,
-            width: rect.width,
-            height: rect.height,
-          });
-        }
-      }
-    };
-
-    updateMiniRect();
-    window.addEventListener('resize', updateMiniRect);
-    window.addEventListener('scroll', updateMiniRect);
-    const ro = new ResizeObserver(updateMiniRect);
-    if (miniArtworkRef.current) ro.observe(miniArtworkRef.current);
-
-    return () => {
-      window.removeEventListener('resize', updateMiniRect);
-      window.removeEventListener('scroll', updateMiniRect);
-      ro.disconnect();
-    };
   }, [currentSong?._id]);
 
   const isLiked = useLikedSongsStore((state) => (currentSong ? state.isLiked(currentSong._id) : false));
@@ -181,17 +151,18 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({ onExpand }) => {
   }, [currentSong?._id, currentSong?.youtubeVideoId, setYoutubeVideoId]);
 
   const usingYoutubeEngine = Boolean(youtubeVideoId);
-  const usingNativeAudio = youtubeVideoId === null && Boolean(currentSong?.audioUrl);
+  const fallbackAudioUrl = playableAudioUrl(currentSong?.audioUrl);
+  const usingNativeAudio = youtubeVideoId === null && Boolean(fallbackAudioUrl);
 
   // A confirmed "no YouTube match" with no fallback audio_url means neither
   // engine will ever mount for this track, so neither one's onReady/onError
   // fires to clear the spinner — without this it spins forever.
   useEffect(() => {
-    if (youtubeVideoId === null && !currentSong?.audioUrl) {
+    if (youtubeVideoId === null && !fallbackAudioUrl) {
       setIsLoadingAudio(false);
       setAudioError('Playback unavailable for this track');
     }
-  }, [youtubeVideoId, currentSong?.audioUrl]);
+  }, [youtubeVideoId, fallbackAudioUrl]);
 
   // Native fallback engine; the YouTube engine takes the rate as a prop.
   useEffect(() => {
@@ -232,8 +203,8 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({ onExpand }) => {
     }
   }, [seekRequest, usingYoutubeEngine, usingNativeAudio, isPlaying, clearSeekRequest]);
 
-  // Native <audio> engine — only active for the placeholder-audio fallback
-  // path when YouTube match explicitly resolved to null (never while loading).
+  // Native <audio> engine: only for songs with their own audio file, once the
+  // YouTube match has explicitly resolved to null (never while loading).
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
@@ -344,7 +315,7 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({ onExpand }) => {
   };
   const handleError = () => {
     setIsLoadingAudio(false);
-    if (usingYoutubeEngine && currentSong?.audioUrl) {
+    if (usingYoutubeEngine && fallbackAudioUrl) {
       setYoutubeVideoId(null);
       return;
     }
@@ -378,80 +349,26 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({ onExpand }) => {
   const fallbackCover =
     'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 24 24" fill="none" stroke="%23d9a15b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="background:%231b1815;"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>';
 
-  const isVideoExpanded = Boolean(isFullPlayerOpen && mediaMode === 'video' && videoSlotRect);
+  const isVideoExpanded = Boolean(isFullPlayerOpen && videoSlotRect);
 
+  // YouTube requires its player to stay visible and at least 200x200, so it is
+  // either in the full player's video slot or floating above the player bar.
+  // It must never be hidden, shrunk below that, or covered by our own overlays.
   const renderVideoPortal = () => {
     if (!usingYoutubeEngine || !youtubeVideoId) return null;
 
-    let containerStyle: React.CSSProperties = {
-      position: 'fixed',
-      transition: 'all 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
-    };
-
-    if (isVideoExpanded && videoSlotRect) {
-      containerStyle = {
-        ...containerStyle,
-        top: videoSlotRect.top,
-        left: videoSlotRect.left,
-        width: videoSlotRect.width,
-        height: videoSlotRect.height,
-        zIndex: 65,
-        borderRadius: 'var(--radius-lg)',
-        overflow: 'hidden',
-        boxShadow: 'var(--shadow-lg)',
-        pointerEvents: 'auto',
-        opacity: 1,
-      };
-    } else if (isFullPlayerOpen && mediaMode === 'song') {
-      containerStyle = {
-        ...containerStyle,
-        top: -9999,
-        left: -9999,
-        width: 320,
-        height: 180,
-        zIndex: -1,
-        opacity: 0,
-        pointerEvents: 'none',
-      };
-    } else if (miniSlotRect) {
-      containerStyle = {
-        ...containerStyle,
-        top: miniSlotRect.top,
-        left: miniSlotRect.left,
-        width: miniSlotRect.width,
-        height: miniSlotRect.height,
-        zIndex: 55,
-        borderRadius: 'var(--radius-artwork)',
-        overflow: 'hidden',
-        boxShadow: '0 2px 8px rgba(0,0,0,0.35)',
-        pointerEvents: 'auto',
-        opacity: 1,
-      };
-    } else {
-      containerStyle = {
-        ...containerStyle,
-        bottom: 12,
-        left: 16,
-        width: 44,
-        height: 44,
-        zIndex: 55,
-        borderRadius: 'var(--radius-artwork)',
-        overflow: 'hidden',
-        pointerEvents: 'auto',
-        opacity: 1,
-      };
-    }
+    const containerStyle: React.CSSProperties =
+      isVideoExpanded && videoSlotRect
+        ? { ...videoSlotRect, zIndex: 65, borderRadius: 'var(--radius-lg)' }
+        : { right: 12, width: 'min(356px, calc(100vw - 24px))', height: 200, zIndex: 55, borderRadius: 'var(--radius-md)' };
 
     return createPortal(
       <div
         style={containerStyle}
-        className="bg-black flex items-center justify-center group/yt"
-        onClick={(e) => {
-          if (!isFullPlayerOpen && onExpand) {
-            e.stopPropagation();
-            onExpand();
-          }
-        }}
+        className={`fixed overflow-hidden bg-black shadow-[var(--shadow-lg)] ${
+          isVideoExpanded ? '' : 'bottom-[72px] sm:bottom-[96px]'
+        }`}
+        data-testid="youtube-player"
       >
         <YoutubePlayerEngine
           ref={youtubeEngineRef}
@@ -463,16 +380,12 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({ onExpand }) => {
           onTimeUpdate={handleTimeUpdate}
           onDuration={(seconds) => setDuration(seconds || currentSong.duration || 0)}
           onEnded={onSongEnd}
+          onPlayStateChange={(playing) => {
+            if (playing !== usePlayerStore.getState().isPlaying) togglePlay();
+          }}
           onReady={handleCanPlay}
           onError={handleError}
         />
-        {!isFullPlayerOpen && (
-          <div
-            className="absolute inset-0 bg-transparent cursor-pointer"
-            title="Expand player"
-            aria-label="Expand player"
-          />
-        )}
       </div>,
       document.body
     );
@@ -483,10 +396,10 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({ onExpand }) => {
       <div
         className="fixed bottom-0 left-0 right-0 z-[var(--z-player)] bg-surface-1/95 border-t border-border-subtle backdrop-blur-xl px-3 py-2 sm:px-5 sm:py-3 shadow-[0_-4px_24px_rgba(0,0,0,0.5)]"
       >
-      {usingNativeAudio && currentSong.audioUrl && (
+      {usingNativeAudio && (
         <audio
           ref={audioRef}
-          src={currentSong.audioUrl}
+          src={fallbackAudioUrl}
           onTimeUpdate={handleTimeUpdate}
           onLoadedMetadata={handleLoadedMetadata}
           onCanPlay={handleCanPlay}
@@ -513,13 +426,7 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({ onExpand }) => {
           className="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer text-left"
           aria-label="Expand player"
         >
-          <div
-            ref={(el) => {
-              if (el && window.innerWidth < 640) miniArtworkRef.current = el;
-            }}
-            id="miniplayer-artwork-slot-mobile"
-            className="w-10 h-10 rounded-[var(--radius-artwork)] overflow-hidden bg-surface-2 shrink-0 relative shadow-xs"
-          >
+          <div className="w-10 h-10 rounded-[var(--radius-artwork)] overflow-hidden bg-surface-2 shrink-0 relative shadow-xs">
             <img
               src={currentSong.coverImage || fallbackCover}
               alt={currentSong.title}
@@ -589,8 +496,6 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({ onExpand }) => {
             aria-label="Expand player"
           >
             <div
-              ref={miniArtworkRef}
-              id="miniplayer-artwork-slot"
               className="w-11 h-11 rounded-[var(--radius-artwork)] overflow-hidden bg-surface-2 shrink-0 relative"
             >
               <img
