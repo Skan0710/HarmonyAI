@@ -214,14 +214,14 @@ export const SongCard: React.FC<SongCardProps> = ({ song, onPlay, isPlaying }) =
 
           <div className="space-y-1">
             <div className="flex items-center gap-1.5 min-w-0">
-              <h3 className="min-w-0">
+              <div className="min-w-0 font-display">
                 <LineHoverText
                   variant="scribble"
                   className="!inline-block !w-full !truncate font-semibold text-text-primary text-sm leading-snug group-hover:text-accent transition-colors"
                 >
                   {song.title}
                 </LineHoverText>
-              </h3>
+              </div>
               {hasRecommendationInfo && (
                 <button
                   onClick={handleExplanationClick}

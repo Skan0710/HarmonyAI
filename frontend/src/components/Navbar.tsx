@@ -92,7 +92,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onMenuClick }) => {
   };
 
   return (
-    <header className="h-16 bg-surface-1/90 backdrop-blur-md border-b border-border-subtle flex items-center gap-3 px-4 sm:px-6 sticky top-0 z-30">
+    <header className="h-16 bg-surface-1/90 backdrop-blur-md border-b border-border-subtle flex items-center gap-2 sm:gap-3 px-3 sm:px-6 sticky top-0 z-30">
       <button
         onClick={onMenuClick}
         aria-label="Open navigation"
@@ -101,12 +101,12 @@ export const Navbar: React.FC<NavbarProps> = ({ onMenuClick }) => {
         <Menu size={20} />
       </button>
 
-      <Wordmark to="/home" className="text-lg shrink-0" />
+      <Wordmark to="/home" className="text-base min-[380px]:text-lg shrink-0" />
 
       {isSearchPage ? (
         <div className="flex-1" />
       ) : (
-        <div ref={searchContainerRef} className="relative flex-1 max-w-lg mx-auto">
+        <div ref={searchContainerRef} className="relative flex-1 min-w-0 max-w-lg mx-auto">
           <form onSubmit={handleSearchSubmit} className="relative">
             <Search
               size={15}
@@ -119,7 +119,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onMenuClick }) => {
               onChange={(e) => setNavSearch(e.target.value)}
               onFocus={() => setIsFocused(true)}
               placeholder="Search songs, artists, albums, or a mood…"
-              className="w-full bg-surface-2 text-text-primary placeholder-text-tertiary pl-10 pr-4 py-2 rounded-[var(--radius-pill)] text-sm border border-transparent focus:outline-none focus:border-border-strong transition-colors duration-[var(--duration-fast)]"
+              className="w-full bg-surface-2 text-text-primary placeholder-text-tertiary pl-9 pr-2 sm:pl-10 sm:pr-4 py-2 rounded-[var(--radius-pill)] text-sm border border-text-tertiary focus:outline-none focus:border-border-strong transition-colors duration-[var(--duration-fast)]"
             />
             {loading && (
               <div className="absolute right-3.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 border-2 border-accent/30 border-t-accent rounded-full animate-spin" />
@@ -138,10 +138,9 @@ export const Navbar: React.FC<NavbarProps> = ({ onMenuClick }) => {
         </div>
       )}
 
-      <div className="flex items-center gap-3 text-sm shrink-0">
+      <div className="flex items-center gap-2 sm:gap-3 text-sm shrink-0">
         <button
           onClick={openCommandPalette}
-          aria-label="Open Command Palette & Quick Search (Ctrl+K / ⌘K)"
           title="Open Command Palette & Quick Search (Ctrl+K / ⌘K)"
           className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-[var(--radius-pill)] bg-surface-2 hover:bg-surface-3 border border-border-default hover:border-accent/40 text-text-secondary hover:text-text-primary transition-all duration-200 cursor-pointer group shadow-sm"
         >
@@ -155,7 +154,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onMenuClick }) => {
         </button>
 
         {isAuthenticated && user ? (
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1 sm:gap-3">
             <Link
               to="/profile"
               className="flex items-center gap-2 p-1 sm:px-2 sm:py-1 rounded-[var(--radius-pill)] hover:bg-surface-2 transition-colors cursor-pointer"

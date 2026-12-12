@@ -6,7 +6,7 @@ export const NotFoundPage: React.FC = () => {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-[70vh] flex items-center justify-center p-4">
+    <main className="min-h-[70vh] flex items-center justify-center p-4">
       <Seo
         title="Page Not Found"
         description="The page you're looking for doesn't exist, has been moved, or is temporarily unavailable."
@@ -54,6 +54,6 @@ export const NotFoundPage: React.FC = () => {
           </button>
         </div>
       </div>
-    </div>
+    </main>
   );
 };

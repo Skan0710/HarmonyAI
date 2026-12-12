@@ -123,10 +123,12 @@ export const ProfilePage: React.FC = () => {
       <div className="relative overflow-hidden rounded-[var(--radius-lg)] bg-surface-1 border border-border-subtle p-6 sm:p-10">
         <div className="relative z-10 flex flex-col sm:flex-row items-center sm:items-end gap-6">
           {/* Avatar with Hover Change Trigger */}
-          <div
+          <button
+            type="button"
             onClick={() => setIsEditModalOpen(true)}
+            aria-label="Change profile picture"
             className="group relative w-24 h-24 sm:w-32 sm:h-32 rounded-[var(--radius-lg)] overflow-hidden shrink-0 border border-border-subtle cursor-pointer shadow-lg"
-            title="Click to change profile picture"
+            title="Change profile picture"
           >
             {hasValidPicture ? (
               <img
@@ -142,11 +144,11 @@ export const ProfilePage: React.FC = () => {
             )}
 
             {/* Hover overlay with camera icon */}
-            <div className="absolute inset-0 bg-black/60 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center text-white gap-1">
+            <div className="absolute inset-0 bg-black/60 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity flex flex-col items-center justify-center text-white gap-1">
               <Camera size={20} />
               <span className="text-[10px] font-semibold tracking-wide uppercase">Change</span>
             </div>
-          </div>
+          </button>
 
           <div className="flex-1 text-center sm:text-left space-y-2">
             <span className="px-3 py-1 bg-accent-wash text-accent text-xs font-bold uppercase tracking-wider rounded-[var(--radius-pill)] border border-accent/30">
@@ -223,7 +225,7 @@ export const ProfilePage: React.FC = () => {
               <SlidersHorizontal size={18} strokeWidth={1.75} />
             </div>
             <div>
-              <h3 className="text-sm font-semibold text-text-primary">Taste preferences</h3>
+              <h2 className="text-sm font-semibold text-text-primary">Taste preferences</h2>
               <p className="text-xs text-text-tertiary mt-0.5">Manage your favorite artists and genres</p>
             </div>
           </div>
@@ -244,13 +246,14 @@ export const ProfilePage: React.FC = () => {
               <KeyRound size={17} strokeWidth={1.75} />
             </div>
             <div>
-              <h3 className="text-sm font-semibold text-text-primary">Change password</h3>
+              <h2 className="text-sm font-semibold text-text-primary">Change password</h2>
               <p className="text-xs text-text-tertiary">Leave current password blank if you signed up via Google/Discord</p>
             </div>
           </div>
 
           {passwordStatus && (
             <div
+              role="status"
               className={`p-3 rounded-[var(--radius-sm)] text-xs ${
                 passwordStatus.type === 'success'
                   ? 'bg-accent-wash text-accent'
@@ -268,7 +271,7 @@ export const ProfilePage: React.FC = () => {
               onChange={(e) => setCurrentPassword(e.target.value)}
               placeholder="Current password (if set)"
               autoComplete="current-password"
-              className="w-full px-3.5 py-2.5 bg-surface-2 border border-transparent rounded-[var(--radius-sm)] text-text-primary text-sm focus:outline-none focus:border-border-strong placeholder-text-tertiary"
+              className="w-full px-3.5 py-2.5 bg-surface-2 border border-text-tertiary rounded-[var(--radius-sm)] text-text-primary text-sm focus:outline-none focus:border-border-strong placeholder-text-tertiary"
             />
             <input
               type="password"
@@ -278,7 +281,7 @@ export const ProfilePage: React.FC = () => {
               onChange={(e) => setNewPassword(e.target.value)}
               placeholder="New password (min 8 characters)"
               autoComplete="new-password"
-              className="w-full px-3.5 py-2.5 bg-surface-2 border border-transparent rounded-[var(--radius-sm)] text-text-primary text-sm focus:outline-none focus:border-border-strong placeholder-text-tertiary"
+              className="w-full px-3.5 py-2.5 bg-surface-2 border border-text-tertiary rounded-[var(--radius-sm)] text-text-primary text-sm focus:outline-none focus:border-border-strong placeholder-text-tertiary"
             />
           </div>
 
@@ -297,7 +300,7 @@ export const ProfilePage: React.FC = () => {
               <Trash2 size={17} strokeWidth={1.75} />
             </div>
             <div>
-              <h3 className="text-sm font-semibold text-text-primary">Delete account</h3>
+              <h2 className="text-sm font-semibold text-text-primary">Delete account</h2>
               <p className="text-xs text-text-tertiary">Permanently remove your account, playlists, and Music DNA</p>
             </div>
           </div>
@@ -315,7 +318,7 @@ export const ProfilePage: React.FC = () => {
           ) : (
             <form onSubmit={handleDeleteAccount} className="space-y-3">
               {deleteError && (
-                <div className="p-3 bg-danger-wash rounded-[var(--radius-sm)] text-danger text-xs">
+                <div role="alert" className="p-3 bg-danger-wash rounded-[var(--radius-sm)] text-danger text-xs">
                   {deleteError}
                 </div>
               )}
@@ -325,7 +328,7 @@ export const ProfilePage: React.FC = () => {
                 value={deleteText}
                 onChange={(e) => setDeleteText(e.target.value)}
                 placeholder='Type "DELETE" to confirm'
-                className="w-full px-3.5 py-2.5 bg-surface-2 border border-transparent rounded-[var(--radius-sm)] text-text-primary text-sm focus:outline-none focus:border-danger/60 placeholder-text-tertiary"
+                className="w-full px-3.5 py-2.5 bg-surface-2 border border-text-tertiary rounded-[var(--radius-sm)] text-text-primary text-sm focus:outline-none focus:border-danger/60 placeholder-text-tertiary"
               />
               <input
                 type="password"
@@ -333,7 +336,7 @@ export const ProfilePage: React.FC = () => {
                 onChange={(e) => setDeletePassword(e.target.value)}
                 placeholder="Password (required if you have a password)"
                 autoComplete="current-password"
-                className="w-full px-3.5 py-2.5 bg-surface-2 border border-transparent rounded-[var(--radius-sm)] text-text-primary text-sm focus:outline-none focus:border-danger/60 placeholder-text-tertiary"
+                className="w-full px-3.5 py-2.5 bg-surface-2 border border-text-tertiary rounded-[var(--radius-sm)] text-text-primary text-sm focus:outline-none focus:border-danger/60 placeholder-text-tertiary"
               />
               <div className="flex items-center gap-2">
                 <button

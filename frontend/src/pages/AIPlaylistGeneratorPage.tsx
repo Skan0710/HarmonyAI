@@ -231,7 +231,7 @@ export const AIPlaylistGeneratorPage: React.FC = () => {
           onChange={(e) => setPrompt(e.target.value)}
           placeholder="e.g. Chill lofi synthwave for coding late at night with smooth transitions…"
           rows={3}
-          className="w-full px-4 py-3.5 bg-surface-1 rounded-[var(--radius-md)] text-text-primary placeholder-text-tertiary text-sm focus:outline-none focus:ring-1 focus:ring-border-strong transition-shadow resize-none"
+          className="w-full px-4 py-3.5 border border-text-tertiary bg-surface-1 rounded-[var(--radius-md)] text-text-primary placeholder-text-tertiary text-sm focus:outline-none focus:ring-1 focus:ring-border-strong transition-shadow resize-none"
         />
 
         <div className="flex flex-wrap gap-1.5">
@@ -267,11 +267,11 @@ export const AIPlaylistGeneratorPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-2xs font-semibold uppercase tracking-[0.1em] text-text-tertiary mb-2">Mood</label>
-            <select
+            <label htmlFor="aiplaylist-generator-field-1" className="block text-2xs font-semibold uppercase tracking-[0.1em] text-text-tertiary mb-2">Mood</label>
+            <select id="aiplaylist-generator-field-1"
               value={selectedMood}
               onChange={(e) => setSelectedMood(e.target.value)}
-              className="w-full px-3 py-2 bg-surface-1 rounded-[var(--radius-sm)] text-text-secondary text-xs font-medium focus:outline-none cursor-pointer"
+              className="w-full px-3 py-2 border border-text-tertiary bg-surface-1 rounded-[var(--radius-sm)] text-text-secondary text-xs font-medium focus:outline-none cursor-pointer"
             >
               {MOOD_OPTIONS.map((m) => (
                 <option key={m} value={m}>{m}</option>
@@ -280,11 +280,11 @@ export const AIPlaylistGeneratorPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-2xs font-semibold uppercase tracking-[0.1em] text-text-tertiary mb-2">Genre</label>
-            <select
+            <label htmlFor="aiplaylist-generator-field-2" className="block text-2xs font-semibold uppercase tracking-[0.1em] text-text-tertiary mb-2">Genre</label>
+            <select id="aiplaylist-generator-field-2"
               value={selectedGenre}
               onChange={(e) => setSelectedGenre(e.target.value)}
-              className="w-full px-3 py-2 bg-surface-1 rounded-[var(--radius-sm)] text-text-secondary text-xs font-medium focus:outline-none cursor-pointer"
+              className="w-full px-3 py-2 border border-text-tertiary bg-surface-1 rounded-[var(--radius-sm)] text-text-secondary text-xs font-medium focus:outline-none cursor-pointer"
             >
               {GENRE_OPTIONS.map((g) => (
                 <option key={g} value={g}>{g}</option>
@@ -377,7 +377,7 @@ export const AIPlaylistGeneratorPage: React.FC = () => {
       )}
 
       {error && !loading && (
-        <div className="mt-8 p-4 bg-danger-wash rounded-[var(--radius-md)] text-danger text-sm">{error}</div>
+        <div role="alert" className="mt-8 p-4 bg-danger-wash rounded-[var(--radius-md)] text-danger text-sm">{error}</div>
       )}
 
       {result && !loading && (
@@ -452,7 +452,7 @@ export const AIPlaylistGeneratorPage: React.FC = () => {
                 </button>
               </div>
             )}
-            {saveError && <div className="p-3 bg-danger-wash rounded-[var(--radius-sm)] text-danger text-xs">{saveError}</div>}
+            {saveError && <div role="alert" className="p-3 bg-danger-wash rounded-[var(--radius-sm)] text-danger text-xs">{saveError}</div>}
           </div>
 
           <div className="rounded-[var(--radius-lg)] bg-surface-1 overflow-hidden">

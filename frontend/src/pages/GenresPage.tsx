@@ -114,7 +114,7 @@ export const GenresPage: React.FC = () => {
 
       <div className="px-5 sm:px-8 lg:px-12 pt-9">
         {error && (
-          <div className="p-6 bg-danger-wash rounded-[var(--radius-md)] text-center max-w-lg mb-8">
+          <div role="alert" className="p-6 bg-danger-wash rounded-[var(--radius-md)] text-center max-w-lg mb-8">
             <p className="text-danger text-sm">{error}</p>
           </div>
         )}

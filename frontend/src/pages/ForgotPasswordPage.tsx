@@ -63,7 +63,7 @@ export const ForgotPasswordPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-surface-0 flex flex-col items-center justify-center p-4">
+    <main className="min-h-screen bg-surface-0 flex flex-col items-center justify-center p-4">
       <Seo
         title="Reset Password"
         description="Reset your HarmonyAI password using a 6-digit email verification code."
@@ -100,7 +100,7 @@ export const ForgotPasswordPage: React.FC = () => {
         </div>
 
         {error && (
-          <div className="p-3 bg-danger-wash rounded-[var(--radius-sm)] text-danger text-xs">{error}</div>
+          <div role="alert" className="p-3 bg-danger-wash rounded-[var(--radius-sm)] text-danger text-xs">{error}</div>
         )}
 
         {infoMessage && (
@@ -110,8 +110,8 @@ export const ForgotPasswordPage: React.FC = () => {
         {step === 'request' ? (
           <form onSubmit={handleRequestCode} className="space-y-4">
             <div>
-              <label className="block text-xs font-medium text-text-secondary mb-1.5">Email Address</label>
-              <input
+              <label htmlFor="forgot-password-field-1" className="block text-xs font-medium text-text-secondary mb-1.5">Email Address</label>
+              <input id="forgot-password-field-1"
                 type="email"
                 required
                 autoFocus
@@ -119,7 +119,7 @@ export const ForgotPasswordPage: React.FC = () => {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
                 autoComplete="email"
-                className="w-full px-3.5 py-2.5 bg-surface-2 border border-transparent rounded-[var(--radius-sm)] text-text-primary text-sm focus:outline-none focus:border-border-strong placeholder-text-tertiary transition-colors"
+                className="w-full px-3.5 py-2.5 bg-surface-2 border border-text-tertiary rounded-[var(--radius-sm)] text-text-primary text-sm focus:outline-none focus:border-border-strong placeholder-text-tertiary transition-colors"
               />
             </div>
 
@@ -130,8 +130,8 @@ export const ForgotPasswordPage: React.FC = () => {
         ) : (
           <form onSubmit={handleResetPassword} className="space-y-4">
             <div>
-              <label className="block text-xs font-medium text-text-secondary mb-1.5">6-Digit Code</label>
-              <input
+              <label htmlFor="forgot-password-field-2" className="block text-xs font-medium text-text-secondary mb-1.5">6-Digit Code</label>
+              <input id="forgot-password-field-2"
                 type="text"
                 inputMode="numeric"
                 pattern="\d{6}"
@@ -141,13 +141,13 @@ export const ForgotPasswordPage: React.FC = () => {
                 value={code}
                 onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
                 placeholder="123456"
-                className="w-full px-3.5 py-2.5 bg-surface-2 border border-transparent rounded-[var(--radius-sm)] text-text-primary text-center text-lg tracking-[0.4em] font-mono focus:outline-none focus:border-border-strong placeholder-text-tertiary transition-colors"
+                className="w-full px-3.5 py-2.5 bg-surface-2 border border-text-tertiary rounded-[var(--radius-sm)] text-text-primary text-center text-lg tracking-[0.4em] font-mono focus:outline-none focus:border-border-strong placeholder-text-tertiary transition-colors"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-text-secondary mb-1.5">New Password</label>
-              <input
+              <label htmlFor="forgot-password-field-3" className="block text-xs font-medium text-text-secondary mb-1.5">New Password</label>
+              <input id="forgot-password-field-3"
                 type="password"
                 required
                 minLength={8}
@@ -155,7 +155,7 @@ export const ForgotPasswordPage: React.FC = () => {
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder="•••••••• (min 8 characters)"
                 autoComplete="new-password"
-                className="w-full px-3.5 py-2.5 bg-surface-2 border border-transparent rounded-[var(--radius-sm)] text-text-primary text-sm focus:outline-none focus:border-border-strong placeholder-text-tertiary transition-colors"
+                className="w-full px-3.5 py-2.5 bg-surface-2 border border-text-tertiary rounded-[var(--radius-sm)] text-text-primary text-sm focus:outline-none focus:border-border-strong placeholder-text-tertiary transition-colors"
               />
             </div>
 
@@ -197,6 +197,6 @@ export const ForgotPasswordPage: React.FC = () => {
       </div>
 
       <PublicFooter />
-    </div>
+    </main>
   );
 };

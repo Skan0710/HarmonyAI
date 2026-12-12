@@ -27,7 +27,7 @@ export const LegalPage: React.FC<LegalPageProps> = ({ title, accentWord, descrip
   useLenis();
   const fullTitle = `${title} ${accentWord}`;
   return (
-    <div className="min-h-screen bg-surface-0 flex flex-col items-center p-4 pt-10">
+    <main className="min-h-screen bg-surface-0 flex flex-col items-center p-4 pt-10">
       <Seo title={fullTitle} description={description} path={path} />
 
       <div className="w-full max-w-2xl">
@@ -75,6 +75,6 @@ export const LegalPage: React.FC<LegalPageProps> = ({ title, accentWord, descrip
       </div>
 
       <PublicFooter />
-    </div>
+    </main>
   );
 };

@@ -802,9 +802,9 @@ export const LandingPage: React.FC = () => {
               <div className="mt-5 p-4 sm:p-5 rounded-[var(--radius-md)] bg-surface-2/90 border border-border-subtle max-w-2xl">
                 <div className="flex items-center justify-between gap-4 border-b border-border-subtle pb-3">
                   <div>
-                    <h4 className="text-base font-semibold text-text-primary">
+                    <h3 className="text-base font-semibold text-text-primary font-body">
                       {AI_PROMPT_PREVIEWS[selectedPromptIdx].title}
-                    </h4>
+                    </h3>
                     <p className="text-xs text-text-tertiary">
                       {AI_PROMPT_PREVIEWS[selectedPromptIdx].trackCount} tracks · Vibe: {AI_PROMPT_PREVIEWS[selectedPromptIdx].vibe}
                     </p>
@@ -909,12 +909,12 @@ export const LandingPage: React.FC = () => {
               </div>
             </div>
             <div className="min-w-0 flex-1">
-              <h4
+              <p
                 onClick={() => handlePlayAttempt(currentPreviewSong)}
                 className="text-sm font-semibold text-text-primary truncate hover:text-accent cursor-pointer"
               >
                 {currentPreviewSong.title}
-              </h4>
+              </p>
               <p className="text-xs text-text-tertiary truncate mt-0.5">
                 {getArtistName(currentPreviewSong)}
               </p>
@@ -972,16 +972,18 @@ export const LandingPage: React.FC = () => {
             </div>
 
             {/* Simulated progress scrubber */}
-            <div
+            <button
+              type="button"
+              aria-label="0:00 3:48, play preview"
               onClick={() => handlePlayAttempt(currentPreviewSong)}
               className="flex items-center gap-2.5 w-full text-2xs text-text-tertiary font-mono tabular-nums cursor-pointer"
             >
               <span>0:00</span>
-              <div className="relative flex-1 h-1.5 bg-white/20 hover:bg-white/30 rounded-full overflow-hidden">
+              <div className="relative flex-1 h-1.5 bg-white/40 hover:bg-white/50 rounded-full overflow-hidden">
                 <div className="w-1/3 h-full bg-accent rounded-full" />
               </div>
               <span>3:48</span>
-            </div>
+            </button>
           </div>
 
           {/* Volume and info */}
@@ -989,7 +991,7 @@ export const LandingPage: React.FC = () => {
             <Volume2 size={16} className="text-text-tertiary" />
             <div
               onClick={() => handlePlayAttempt(currentPreviewSong)}
-              className="w-20 h-1.5 bg-white/20 hover:bg-white/30 rounded-full cursor-pointer overflow-hidden"
+              className="w-20 h-1.5 bg-white/40 hover:bg-white/50 rounded-full cursor-pointer overflow-hidden"
             >
               <div className="w-4/5 h-full bg-accent rounded-full" />
             </div>

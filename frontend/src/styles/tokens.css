@@ -24,7 +24,7 @@
   /* ---------- Text ---------- */
   --text-primary: #f5f1ea;
   --text-secondary: rgba(245, 241, 234, 0.68);
-  --text-tertiary: rgba(245, 241, 234, 0.42);
+  --text-tertiary: rgba(245, 241, 234, 0.55);
   --text-on-accent: #17110b;
 
   /* ---------- Accent: ember (primary signal — action, "you") ---------- */

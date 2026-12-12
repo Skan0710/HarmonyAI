@@ -85,9 +85,7 @@ export const SongRow: React.FC<SongRowProps> = ({ song, index, onPlay }) => {
           </>
         ) : (
           <>
-            <span aria-hidden="true" className="text-xs sm:text-sm font-mono text-text-tertiary font-semibold tabular-nums transition-opacity duration-150 group-hover:opacity-0 group-focus-within:opacity-0">
-              {String(index + 1).padStart(2, '0')}
-            </span>
+            <span aria-hidden="true" data-number={String(index + 1).padStart(2, '0')} className="text-xs sm:text-sm font-mono text-text-tertiary font-semibold tabular-nums transition-opacity duration-150 group-hover:opacity-0 group-focus-within:opacity-0 before:content-[attr(data-number)]" />
             <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-150 text-text-primary hover:text-accent">
               <Play size={16} fill="currentColor" strokeWidth={0} className="ml-0.5" />
             </div>
@@ -107,9 +105,9 @@ export const SongRow: React.FC<SongRowProps> = ({ song, index, onPlay }) => {
 
       {/* Title & Artist - Increased text sizes */}
       <div className="min-w-0 flex-1 pr-2">
-        <h4 className={`text-sm sm:text-base font-semibold truncate leading-snug ${isCurrent ? 'text-accent' : 'text-text-primary'}`}>
+        <p className={`text-sm sm:text-base font-semibold truncate leading-snug ${isCurrent ? 'text-accent' : 'text-text-primary'}`}>
           {song.title}
-        </h4>
+        </p>
         <p className="text-xs sm:text-sm text-text-secondary truncate mt-0.5 font-normal">
           {getArtistName()}
         </p>

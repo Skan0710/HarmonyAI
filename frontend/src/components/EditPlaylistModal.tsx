@@ -89,7 +89,7 @@ export const EditPlaylistModal: React.FC<EditPlaylistModalProps> = ({
 
         {/* Error Alert */}
         {error && (
-          <div className="p-3 bg-danger-wash border border-danger/30 rounded-[var(--radius-md)] text-danger text-xs font-medium">
+          <div role="alert" className="p-3 bg-danger-wash border border-danger/30 rounded-[var(--radius-md)] text-danger text-xs font-medium">
             {error}
           </div>
         )}
@@ -97,43 +97,43 @@ export const EditPlaylistModal: React.FC<EditPlaylistModalProps> = ({
         {/* Form Inputs */}
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-bold text-text-secondary uppercase tracking-wider mb-1.5">
+            <label htmlFor="edit-playlist-field-1" className="block text-xs font-bold text-text-secondary uppercase tracking-wider mb-1.5">
               Playlist Name *
             </label>
-            <input
+            <input id="edit-playlist-field-1"
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Playlist name..."
-              className="w-full px-4 py-2.5 bg-surface-2 border border-border-default rounded-[var(--radius-md)] text-text-primary text-sm placeholder-text-tertiary focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent"
+              className="w-full px-4 py-2.5 bg-surface-2 border border-text-tertiary rounded-[var(--radius-md)] text-text-primary text-sm placeholder-text-tertiary focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent"
               required
               autoFocus
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-text-secondary uppercase tracking-wider mb-1.5">
+            <label htmlFor="edit-playlist-field-2" className="block text-xs font-bold text-text-secondary uppercase tracking-wider mb-1.5">
               Description
             </label>
-            <textarea
+            <textarea id="edit-playlist-field-2"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Describe your playlist..."
               rows={3}
-              className="w-full px-4 py-2.5 bg-surface-2 border border-border-default rounded-[var(--radius-md)] text-text-primary text-sm placeholder-text-tertiary focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent resize-none"
+              className="w-full px-4 py-2.5 bg-surface-2 border border-text-tertiary rounded-[var(--radius-md)] text-text-primary text-sm placeholder-text-tertiary focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent resize-none"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-text-secondary uppercase tracking-wider mb-1.5">
+            <label htmlFor="edit-playlist-field-3" className="block text-xs font-bold text-text-secondary uppercase tracking-wider mb-1.5">
               Cover Image URL
             </label>
-            <input
+            <input id="edit-playlist-field-3"
               type="url"
               value={coverImage}
               onChange={(e) => setCoverImage(e.target.value)}
               placeholder="https://example.com/cover.jpg"
-              className="w-full px-4 py-2.5 bg-surface-2 border border-border-default rounded-[var(--radius-md)] text-text-primary text-sm placeholder-text-tertiary focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent"
+              className="w-full px-4 py-2.5 bg-surface-2 border border-text-tertiary rounded-[var(--radius-md)] text-text-primary text-sm placeholder-text-tertiary focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent"
             />
           </div>
 

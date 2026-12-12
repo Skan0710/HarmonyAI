@@ -87,11 +87,11 @@ export const PlaylistCard: React.FC<PlaylistCardProps> = ({ playlist, onDelete }
         </div>
 
         <div className="space-y-1">
-          <h3 className="font-semibold text-text-primary text-sm leading-snug line-clamp-1 group-hover:text-accent transition-colors">
+          <div className="font-display font-semibold text-text-primary text-sm leading-snug line-clamp-1 group-hover:text-accent transition-colors">
             <button type="button" onClick={(e) => { e.stopPropagation(); handleCardClick(); }} className="max-w-full truncate cursor-pointer align-top">
               {playlist.name}
             </button>
-          </h3>
+          </div>
           <p className="text-xs text-text-tertiary line-clamp-2 min-h-[2rem]">
             {playlist.description || 'Custom playlist'}
           </p>

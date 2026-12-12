@@ -75,7 +75,7 @@ export const LoginPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-surface-0 flex flex-col items-center justify-center p-4 pb-20 sm:pb-4">
+    <main className="min-h-screen bg-surface-0 flex flex-col items-center justify-center p-4 pb-20 sm:pb-4">
       <Seo
         title="Sign In"
         description="Sign in to HarmonyAI to pick up your personalized recommendations, playlists, and Music DNA profile."
@@ -114,7 +114,7 @@ export const LoginPage: React.FC = () => {
             </div>
 
             {(error || oauthErrorMessage) && (
-              <div className="p-3 bg-danger-wash rounded-[var(--radius-sm)] text-danger text-xs">
+              <div role="alert" className="p-3 bg-danger-wash rounded-[var(--radius-sm)] text-danger text-xs">
                 {error || oauthErrorMessage}
               </div>
             )}
@@ -135,21 +135,21 @@ export const LoginPage: React.FC = () => {
 
             <form onSubmit={handleStandardLogin} className="space-y-4">
               <div>
-                <label className="block text-xs font-medium text-text-secondary mb-1.5">Email Address</label>
-                <input
+                <label htmlFor="login-field-1" className="block text-xs font-medium text-text-secondary mb-1.5">Email Address</label>
+                <input id="login-field-1"
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
                   autoComplete="email"
-                  className="w-full px-3.5 py-2.5 bg-surface-2 border border-transparent rounded-[var(--radius-sm)] text-text-primary text-sm focus:outline-none focus:border-border-strong placeholder-text-tertiary transition-colors"
+                  className="w-full px-3.5 py-2.5 bg-surface-2 border border-text-tertiary rounded-[var(--radius-sm)] text-text-primary text-sm focus:outline-none focus:border-border-strong placeholder-text-tertiary transition-colors"
                 />
               </div>
 
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="block text-xs font-medium text-text-secondary">Password</label>
+                  <label htmlFor="login-field-2" className="block text-xs font-medium text-text-secondary">Password</label>
                   <AnimatedLink
                     to="/forgot-password"
                     showArrow={false}
@@ -158,14 +158,14 @@ export const LoginPage: React.FC = () => {
                     Forgot password?
                   </AnimatedLink>
                 </div>
-                <input
+                <input id="login-field-2"
                   type="password"
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
                   autoComplete="current-password"
-                  className="w-full px-3.5 py-2.5 bg-surface-2 border border-transparent rounded-[var(--radius-sm)] text-text-primary text-sm focus:outline-none focus:border-border-strong placeholder-text-tertiary transition-colors"
+                  className="w-full px-3.5 py-2.5 bg-surface-2 border border-text-tertiary rounded-[var(--radius-sm)] text-text-primary text-sm focus:outline-none focus:border-border-strong placeholder-text-tertiary transition-colors"
                 />
               </div>
 
@@ -203,6 +203,6 @@ export const LoginPage: React.FC = () => {
       </div>
       <PublicFooter />
       <StickyMobileCta />
-    </div>
+    </main>
   );
 };

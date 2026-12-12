@@ -51,7 +51,7 @@ const faqSchema = {
 export const FaqPage: React.FC = () => {
   useLenis();
   return (
-    <div className="min-h-screen bg-surface-0 flex flex-col items-center p-4 pt-10 pb-20 sm:pb-4">
+    <main className="min-h-screen bg-surface-0 flex flex-col items-center p-4 pt-10 pb-20 sm:pb-4">
       <Seo
         title="Frequently Asked Questions"
         description="Answers to common questions about HarmonyAI's recommendations, Music DNA, AI playlists, pricing, and data privacy."
@@ -92,6 +92,6 @@ export const FaqPage: React.FC = () => {
 
       <PublicFooter />
       <StickyMobileCta />
-    </div>
+    </main>
   );
 };

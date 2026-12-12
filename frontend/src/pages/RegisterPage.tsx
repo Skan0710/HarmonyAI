@@ -58,7 +58,7 @@ export const RegisterPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-surface-0 flex flex-col items-center justify-center p-4">
+    <main className="min-h-screen bg-surface-0 flex flex-col items-center justify-center p-4">
       <Seo
         title="Create Your Free Account"
         description="Create a free HarmonyAI account to get AI-generated playlists and recommendations built from your own Music DNA."
@@ -92,7 +92,7 @@ export const RegisterPage: React.FC = () => {
             </div>
 
             {error && (
-              <div className="p-3 bg-danger-wash rounded-[var(--radius-sm)] text-danger text-xs">{error}</div>
+              <div role="alert" className="p-3 bg-danger-wash rounded-[var(--radius-sm)] text-danger text-xs">{error}</div>
             )}
 
             <OAuthButtons />
@@ -105,28 +105,28 @@ export const RegisterPage: React.FC = () => {
 
             <form onSubmit={handleStandardRegister} className="space-y-4">
               <div>
-                <label className="block text-xs font-medium text-text-secondary mb-1.5">Full Name</label>
-                <input
+                <label htmlFor="register-field-1" className="block text-xs font-medium text-text-secondary mb-1.5">Full Name</label>
+                <input id="register-field-1"
                   type="text"
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Alex Mercer"
                   autoComplete="name"
-                  className="w-full px-3.5 py-2.5 bg-surface-2 border border-transparent rounded-[var(--radius-sm)] text-text-primary text-sm focus:outline-none focus:border-border-strong placeholder-text-tertiary transition-colors"
+                  className="w-full px-3.5 py-2.5 bg-surface-2 border border-text-tertiary rounded-[var(--radius-sm)] text-text-primary text-sm focus:outline-none focus:border-border-strong placeholder-text-tertiary transition-colors"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-text-secondary mb-1.5">Email Address</label>
-                <input
+                <label htmlFor="register-field-2" className="block text-xs font-medium text-text-secondary mb-1.5">Email Address</label>
+                <input id="register-field-2"
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
                   autoComplete="email"
-                  className="w-full px-3.5 py-2.5 bg-surface-2 border border-transparent rounded-[var(--radius-sm)] text-text-primary text-sm focus:outline-none focus:border-border-strong placeholder-text-tertiary transition-colors"
+                  className="w-full px-3.5 py-2.5 bg-surface-2 border border-text-tertiary rounded-[var(--radius-sm)] text-text-primary text-sm focus:outline-none focus:border-border-strong placeholder-text-tertiary transition-colors"
                 />
                 <p className="text-2xs text-text-tertiary mt-1">
                   We&apos;ll send a 6-digit verification code to confirm your email.
@@ -134,8 +134,8 @@ export const RegisterPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-text-secondary mb-1.5">Password</label>
-                <input
+                <label htmlFor="register-field-3" className="block text-xs font-medium text-text-secondary mb-1.5">Password</label>
+                <input id="register-field-3"
                   type="password"
                   required
                   minLength={8}
@@ -143,7 +143,7 @@ export const RegisterPage: React.FC = () => {
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="•••••••• (min 8 characters)"
                   autoComplete="new-password"
-                  className="w-full px-3.5 py-2.5 bg-surface-2 border border-transparent rounded-[var(--radius-sm)] text-text-primary text-sm focus:outline-none focus:border-border-strong placeholder-text-tertiary transition-colors"
+                  className="w-full px-3.5 py-2.5 bg-surface-2 border border-text-tertiary rounded-[var(--radius-sm)] text-text-primary text-sm focus:outline-none focus:border-border-strong placeholder-text-tertiary transition-colors"
                 />
               </div>
 
@@ -176,6 +176,6 @@ export const RegisterPage: React.FC = () => {
       </div>
 
       <PublicFooter />
-    </div>
+    </main>
   );
 };

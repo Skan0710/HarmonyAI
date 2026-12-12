@@ -443,7 +443,7 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({ onExpand }) => {
             <p className="text-[11px] text-text-tertiary truncate mt-0.5">
               {getArtistName()}
             </p>
-            {audioError && <p className="text-[10px] text-danger truncate font-medium">{audioError}</p>}
+            {audioError && <p role="alert" className="text-[10px] text-danger truncate font-medium">{audioError}</p>}
           </div>
         </button>
 
@@ -520,7 +520,7 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({ onExpand }) => {
               >
                 {getArtistName()}
               </button>
-              {audioError && <p className="text-[10px] text-danger truncate mt-0.5 font-medium">{audioError}</p>}
+              {audioError && <p role="alert" className="text-[10px] text-danger truncate mt-0.5 font-medium">{audioError}</p>}
             </div>
 
           <button
@@ -622,6 +622,8 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({ onExpand }) => {
             <div className="relative flex-1 flex items-center group">
               <input
                 type="range"
+                aria-label="Seek"
+                aria-valuetext={`${formatTime(displayTime)} of ${formatTime(duration)}`}
                 min={0}
                 max={duration || 100}
                 step={0.1}
@@ -637,7 +639,7 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({ onExpand }) => {
                 onChange={handleSeekChange}
                 onMouseUp={handleSeekEnd}
                 onTouchEnd={handleSeekEnd}
-                className="w-full h-1.5 bg-white/20 hover:bg-white/30 rounded-full appearance-none cursor-pointer accent-[var(--accent)] relative z-10 transition-colors"
+                className="w-full h-1.5 bg-white/40 hover:bg-white/50 rounded-full appearance-none cursor-pointer accent-[var(--accent)] relative z-10 transition-colors"
               />
               <div
                 className="absolute left-0 h-1.5 bg-accent rounded-full pointer-events-none"
@@ -675,12 +677,14 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({ onExpand }) => {
             <div className="relative flex items-center w-20 sm:w-24 group">
               <input
                 type="range"
+                aria-label="Volume"
+                aria-valuetext={`${Math.round((isMuted ? 0 : volume) * 100)}%`}
                 min={0}
                 max={1}
                 step={0.01}
                 value={isMuted ? 0 : volume}
                 onChange={handleVolumeChange}
-                className="w-full h-1.5 bg-white/20 hover:bg-white/30 rounded-full appearance-none cursor-pointer accent-[var(--accent)] relative z-10 transition-colors"
+                className="w-full h-1.5 bg-white/40 hover:bg-white/50 rounded-full appearance-none cursor-pointer accent-[var(--accent)] relative z-10 transition-colors"
               />
               <div
                 className="absolute left-0 h-1.5 bg-accent rounded-full pointer-events-none transition-all"

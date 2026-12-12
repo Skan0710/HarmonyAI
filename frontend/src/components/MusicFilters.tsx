@@ -59,7 +59,7 @@ export const MusicFilters: React.FC<MusicFiltersProps> = ({
             placeholder="Search songs, artists, tags..."
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            className="w-full bg-surface-2 border border-border-default rounded-[var(--radius-md)] pl-10 pr-9 py-2.5 text-sm text-text-primary placeholder-text-tertiary focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-all"
+            className="w-full bg-surface-2 border border-text-tertiary rounded-[var(--radius-md)] pl-10 pr-9 py-2.5 text-sm text-text-primary placeholder-text-tertiary focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-all"
           />
           {searchQuery && (
             <button
@@ -90,11 +90,11 @@ export const MusicFilters: React.FC<MusicFiltersProps> = ({
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1 border-t border-border-subtle">
         {/* Genre Filter */}
         <div className="space-y-1">
-          <label className="text-[11px] font-medium text-text-tertiary uppercase tracking-wider">Genre</label>
-          <select
+          <label htmlFor="music-filters-field-1" className="text-[11px] font-medium text-text-tertiary uppercase tracking-wider">Genre</label>
+          <select id="music-filters-field-1"
             value={selectedGenreId}
             onChange={(e) => onGenreChange(e.target.value)}
-            className="w-full bg-surface-2 border border-border-default rounded-[var(--radius-md)] px-3 py-2 text-xs text-text-primary focus:outline-none focus:border-accent"
+            className="w-full bg-surface-2 border border-text-tertiary rounded-[var(--radius-md)] px-3 py-2 text-xs text-text-primary focus:outline-none focus:border-accent"
           >
             <option value="">All Genres</option>
             {genres.map((g) => (
@@ -107,11 +107,11 @@ export const MusicFilters: React.FC<MusicFiltersProps> = ({
 
         {/* Artist Filter */}
         <div className="space-y-1">
-          <label className="text-[11px] font-medium text-text-tertiary uppercase tracking-wider">Artist</label>
-          <select
+          <label htmlFor="music-filters-field-2" className="text-[11px] font-medium text-text-tertiary uppercase tracking-wider">Artist</label>
+          <select id="music-filters-field-2"
             value={selectedArtistId}
             onChange={(e) => onArtistChange(e.target.value)}
-            className="w-full bg-surface-2 border border-border-default rounded-[var(--radius-md)] px-3 py-2 text-xs text-text-primary focus:outline-none focus:border-accent"
+            className="w-full bg-surface-2 border border-text-tertiary rounded-[var(--radius-md)] px-3 py-2 text-xs text-text-primary focus:outline-none focus:border-accent"
           >
             <option value="">All Artists</option>
             {artists.map((a) => (
@@ -124,11 +124,11 @@ export const MusicFilters: React.FC<MusicFiltersProps> = ({
 
         {/* Album Filter */}
         <div className="space-y-1">
-          <label className="text-[11px] font-medium text-text-tertiary uppercase tracking-wider">Album</label>
-          <select
+          <label htmlFor="music-filters-field-3" className="text-[11px] font-medium text-text-tertiary uppercase tracking-wider">Album</label>
+          <select id="music-filters-field-3"
             value={selectedAlbumId}
             onChange={(e) => onAlbumChange(e.target.value)}
-            className="w-full bg-surface-2 border border-border-default rounded-[var(--radius-md)] px-3 py-2 text-xs text-text-primary focus:outline-none focus:border-accent"
+            className="w-full bg-surface-2 border border-text-tertiary rounded-[var(--radius-md)] px-3 py-2 text-xs text-text-primary focus:outline-none focus:border-accent"
           >
             <option value="">All Albums</option>
             {albums.map((al) => (
@@ -141,12 +141,12 @@ export const MusicFilters: React.FC<MusicFiltersProps> = ({
 
         {/* Sort By & Order Toggle */}
         <div className="space-y-1">
-          <label className="text-[11px] font-medium text-text-tertiary uppercase tracking-wider">Sort By</label>
+          <label htmlFor="music-filters-field-4" className="text-[11px] font-medium text-text-tertiary uppercase tracking-wider">Sort By</label>
           <div className="flex items-center gap-1.5">
-            <select
+            <select id="music-filters-field-4"
               value={sortBy}
               onChange={(e) => onSortByChange(e.target.value)}
-              className="w-full bg-surface-2 border border-border-default rounded-[var(--radius-md)] px-3 py-2 text-xs text-text-primary focus:outline-none focus:border-accent"
+              className="w-full bg-surface-2 border border-text-tertiary rounded-[var(--radius-md)] px-3 py-2 text-xs text-text-primary focus:outline-none focus:border-accent"
             >
               <option value="playCount">Popularity (Most Played)</option>
               <option value="releaseYear">Release Year</option>

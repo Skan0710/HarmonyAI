@@ -20,7 +20,8 @@ export const TextRoll: React.FC<TextRollProps> = ({ children, className, center 
       className={cn('relative inline-block overflow-hidden', className)}
       style={{ lineHeight: 1 }}
     >
-      <div>
+      <span className="sr-only">{children}</span>
+      <div aria-hidden="true">
         {characters.map((char, i) => {
           const delay = center ? STAGGER * Math.abs(i - (characters.length - 1) / 2) : STAGGER * i;
           return (
@@ -35,7 +36,7 @@ export const TextRoll: React.FC<TextRollProps> = ({ children, className, center 
           );
         })}
       </div>
-      <div className="absolute inset-0">
+      <div className="absolute inset-0" aria-hidden="true">
         {characters.map((char, i) => {
           const delay = center ? STAGGER * Math.abs(i - (characters.length - 1) / 2) : STAGGER * i;
           return (

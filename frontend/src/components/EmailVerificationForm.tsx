@@ -64,7 +64,7 @@ export const EmailVerificationForm: React.FC<EmailVerificationFormProps> = ({
       </div>
 
       {error && (
-        <div className="p-3 bg-danger-wash rounded-[var(--radius-sm)] text-danger text-xs">{error}</div>
+        <div role="alert" className="p-3 bg-danger-wash rounded-[var(--radius-sm)] text-danger text-xs">{error}</div>
       )}
 
       {resendMessage && (
@@ -73,8 +73,8 @@ export const EmailVerificationForm: React.FC<EmailVerificationFormProps> = ({
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="block text-xs font-medium text-text-secondary mb-1.5">Verification Code</label>
-          <input
+          <label htmlFor="email-verification-field-1" className="block text-xs font-medium text-text-secondary mb-1.5">Verification Code</label>
+          <input id="email-verification-field-1"
             type="text"
             inputMode="numeric"
             pattern="\d{6}"
@@ -84,7 +84,7 @@ export const EmailVerificationForm: React.FC<EmailVerificationFormProps> = ({
             value={code}
             onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
             placeholder="123456"
-            className="w-full px-3.5 py-2.5 bg-surface-2 border border-transparent rounded-[var(--radius-sm)] text-text-primary text-center text-lg tracking-[0.4em] font-mono focus:outline-none focus:border-border-strong placeholder-text-tertiary transition-colors"
+            className="w-full px-3.5 py-2.5 bg-surface-2 border border-text-tertiary rounded-[var(--radius-sm)] text-text-primary text-center text-lg tracking-[0.4em] font-mono focus:outline-none focus:border-border-strong placeholder-text-tertiary transition-colors"
           />
         </div>
 

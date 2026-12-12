@@ -19,11 +19,11 @@ export const PublicFooter: React.FC = () => {
         <span aria-hidden="true">·</span>
         <Link to="/terms" className="hover:text-accent transition-colors">Terms</Link>
       </nav>
-      <p className="text-2xs text-text-tertiary/80">
+      <p className="text-2xs text-text-tertiary">
         Questions?{' '}
         <a href={SUPPORT.href} className="underline hover:text-accent">Contact us</a>
       </p>
-      <p className="text-2xs text-text-tertiary/60">
+      <p className="text-2xs text-text-tertiary">
         &copy; {new Date().getFullYear()} HarmonyAI. All rights reserved.
       </p>
     </footer>

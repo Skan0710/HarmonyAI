@@ -170,7 +170,7 @@ export const QueueDrawer: React.FC = () => {
                     <div>
                       <h4 className="text-xs font-semibold text-text-primary flex items-center gap-1.5">
                         Smart Autoplay
-                        <span className={`text-[9px] font-mono px-1.5 py-0.5 rounded-sm uppercase ${isAutoplayEnabled ? 'bg-gold/20 text-gold' : 'bg-surface-3 text-text-tertiary'}`}>
+                        <span className={`text-[9px] font-mono px-1.5 py-0.5 rounded-sm uppercase ${isAutoplayEnabled ? 'bg-surface-0 text-gold' : 'bg-surface-3 text-text-secondary'}`}>
                           {isAutoplayEnabled ? 'On' : 'Off'}
                         </span>
                       </h4>
@@ -189,7 +189,7 @@ export const QueueDrawer: React.FC = () => {
                 </div>
 
                 {autoplayError && isAutoplayEnabled && (
-                  <div className="flex items-center justify-between p-2 rounded-[var(--radius-sm)] bg-danger-wash text-2xs text-danger">
+                  <div role="alert" className="flex items-center justify-between p-2 rounded-[var(--radius-sm)] bg-danger-wash text-2xs text-danger">
                     <span className="truncate">{autoplayError}</span>
                     <button onClick={() => replenishAutoplayQueue(true)} className="px-2 py-0.5 ml-2 font-semibold rounded-sm hover:bg-black/10 cursor-pointer">
                       Retry

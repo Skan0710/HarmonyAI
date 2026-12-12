@@ -117,10 +117,10 @@ export const RecommendationEvaluationDashboardPage: React.FC = () => {
           {/* Controls */}
           <div className="flex flex-wrap items-center gap-3 bg-surface-0/60 p-3 rounded-[var(--radius-lg)] border border-border-subtle">
             <div className="flex flex-col">
-              <label className="text-[10px] font-bold text-text-tertiary uppercase tracking-wider mb-1">
+              <label htmlFor="recommendation-evaluation-dashboard-field-1" className="text-[10px] font-bold text-text-tertiary uppercase tracking-wider mb-1">
                 Top-K Horizon
               </label>
-              <select
+              <select id="recommendation-evaluation-dashboard-field-1"
                 value={kValue}
                 onChange={(e) => setKValue(parseInt(e.target.value, 10))}
                 className="bg-surface-2 border border-border-default rounded-[var(--radius-md)] px-3 py-1.5 text-xs font-semibold text-text-primary focus:outline-none focus:border-accent cursor-pointer"
@@ -147,7 +147,7 @@ export const RecommendationEvaluationDashboardPage: React.FC = () => {
       </div>
 
       {error && (
-        <div className="p-4 rounded-[var(--radius-lg)] bg-danger-wash border border-danger/30 text-danger text-xs font-medium">
+        <div role="alert" className="p-4 rounded-[var(--radius-lg)] bg-danger-wash border border-danger/30 text-danger text-xs font-medium">
           ⚠️ {error}
         </div>
       )}

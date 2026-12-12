@@ -240,7 +240,7 @@ export const RecommendationExplanationModal: React.FC<RecommendationExplanationM
             )}
 
             {!loading && error && (
-              <div className="bg-danger-wash rounded-[var(--radius-md)] p-4 text-center space-y-2">
+              <div role="alert" className="bg-danger-wash rounded-[var(--radius-md)] p-4 text-center space-y-2">
                 <p className="text-xs text-danger font-medium">{error}</p>
                 <button
                   onClick={() => {

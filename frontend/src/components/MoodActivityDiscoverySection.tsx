@@ -224,7 +224,7 @@ export const MoodActivityDiscoverySection: React.FC<MoodActivityDiscoverySection
 
       {/* Error State */}
       {error && !loading && (
-        <div className="bg-danger-wash text-danger rounded-[var(--radius-md)] p-4 flex items-center justify-between gap-4">
+        <div role="alert" className="bg-danger-wash text-danger rounded-[var(--radius-md)] p-4 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <AlertCircle size={18} className="shrink-0" strokeWidth={1.75} />
             <p className="text-xs">{error}</p>

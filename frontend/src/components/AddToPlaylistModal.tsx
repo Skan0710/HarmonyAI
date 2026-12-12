@@ -168,7 +168,7 @@ export const AddToPlaylistModal: React.FC<AddToPlaylistModalProps> = ({
               )}
 
               {error && (
-                <div className="p-2.5 bg-danger-wash rounded-[var(--radius-sm)] text-danger text-xs">{error}</div>
+                <div role="alert" className="p-2.5 bg-danger-wash rounded-[var(--radius-sm)] text-danger text-xs">{error}</div>
               )}
 
               <button

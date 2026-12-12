@@ -129,7 +129,7 @@ export const HistoryPage: React.FC = () => {
         )}
 
         {error && !loading && (
-          <div className="p-6 bg-danger-wash rounded-[var(--radius-md)] text-center max-w-lg">
+          <div role="alert" className="p-6 bg-danger-wash rounded-[var(--radius-md)] text-center max-w-lg">
             <p className="text-danger text-sm">{error}</p>
           </div>
         )}
@@ -137,7 +137,7 @@ export const HistoryPage: React.FC = () => {
         {!loading && !error && history.length === 0 && (
           <div className="py-16 text-center max-w-md mx-auto space-y-2">
             <History size={28} className="text-text-tertiary mx-auto" strokeWidth={1.5} />
-            <h3 className="font-display text-lg text-text-primary">Nothing played yet</h3>
+            <h2 className="font-display text-lg text-text-primary">Nothing played yet</h2>
             <p className="text-text-tertiary text-sm">
               Tracks you play will show up here, newest first.
             </p>
@@ -186,7 +186,7 @@ export const HistoryPage: React.FC = () => {
                       </button>
 
                       <div className="min-w-0">
-                        <h4 className="text-sm font-medium text-text-primary">
+                        <p className="text-sm font-medium text-text-primary">
                           <button
                             type="button"
                             onClick={(e) => {
@@ -197,7 +197,7 @@ export const HistoryPage: React.FC = () => {
                           >
                             {song.title}
                           </button>
-                        </h4>
+                        </p>
                         <p className="text-xs text-text-tertiary truncate mt-0.5">{getArtistName(song.artist)}</p>
                       </div>
                     </div>

@@ -1,5 +1,6 @@
 import React, { Suspense, useRef, useState } from 'react';
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 import { Navbar } from './Navbar';
 import { Sidebar } from './Sidebar';
 import { SectionTabs } from './SectionTabs';
@@ -8,9 +9,21 @@ import { PageLoading } from './PageLoading';
 import { useLenis } from '../hooks/useLenis';
 import { usePlayerStore } from '../store/usePlayerStore';
 
+// A page that renders its own <Seo> overrides the title given here.
+const PAGE_TITLES: Record<string, string> = {
+  home: 'Home', welcome: 'Welcome', discover: 'Discover', 'music-dna': 'Music DNA', 'music-twin': 'Music Twin',
+  'taste-evolution': 'Taste evolution', assistant: 'Assistant', search: 'Search', genres: 'Genres',
+  playlists: 'Playlists', 'ai-playlist': 'AI playlist', preferences: 'Preferences', profile: 'Your profile',
+  library: 'Music library', 'liked-songs': 'Liked songs', history: 'History', notifications: 'Notifications',
+  concerts: 'Concerts', 'lyrics-search': 'Lyric search', 'calendar-context': 'Calendar', compare: 'Compare taste',
+  'listen-together': 'Listen together', integrations: 'Integrations', 'year-in-review': 'Year in review',
+  songs: 'Song', artists: 'Artist', albums: 'Albums', admin: 'Recommendations',
+};
+
 export const MainLayout: React.FC = () => {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const mainRef = useRef<HTMLElement>(null);
+  const section = useLocation().pathname.split('/')[1];
   useLenis(mainRef);
   const hasVideo = usePlayerStore((state) => Boolean(state.youtubeVideoId));
 
@@ -23,6 +36,9 @@ export const MainLayout: React.FC = () => {
         Skip to content
       </a>
       <AmbientBackground />
+      <Helmet>
+        <title>{`${PAGE_TITLES[section] ?? 'Music'} | HarmonyAI`}</title>
+      </Helmet>
       <Navbar onMenuClick={() => setMobileNavOpen(true)} />
       <div className="flex flex-1 overflow-hidden">
         <Sidebar mobileOpen={mobileNavOpen} onClose={() => setMobileNavOpen(false)} />

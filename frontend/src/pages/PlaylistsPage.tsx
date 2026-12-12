@@ -96,7 +96,7 @@ export const PlaylistsPage: React.FC = () => {
         )}
 
         {error && !loading && (
-          <div className="p-6 bg-danger-wash rounded-[var(--radius-md)] text-center max-w-lg space-y-3">
+          <div role="alert" className="p-6 bg-danger-wash rounded-[var(--radius-md)] text-center max-w-lg space-y-3">
             <p className="text-danger text-sm">{error}</p>
             <button
               onClick={loadPlaylists}

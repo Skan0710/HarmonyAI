@@ -116,11 +116,11 @@ export const AlbumCard: React.FC<AlbumCardProps> = ({ album }) => {
           </div>
         </div>
 
-        <h3 className="font-semibold text-text-primary text-sm line-clamp-1 group-hover:text-accent transition-colors">
+        <div className="font-display font-semibold text-text-primary text-sm line-clamp-1 group-hover:text-accent transition-colors">
           <button type="button" onClick={(e) => { e.stopPropagation(); handleClick(); }} className="max-w-full truncate cursor-pointer align-top">
             {album.title}
           </button>
-        </h3>
+        </div>
         <p className="text-xs text-text-tertiary mt-0.5 line-clamp-1">{getArtistName()}</p>
       </div>
 

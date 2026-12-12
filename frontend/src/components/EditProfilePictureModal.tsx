@@ -267,14 +267,14 @@ export const EditProfilePictureModal: React.FC<EditProfilePictureModalProps> = (
 
         {activeTab === 'url' && (
           <div className="space-y-3">
-            <label className="block text-xs font-medium text-text-secondary">Direct Image Link</label>
+            <label htmlFor="edit-profile-picture-field-1" className="block text-xs font-medium text-text-secondary">Direct Image Link</label>
             <div className="flex gap-2">
-              <input
+              <input id="edit-profile-picture-field-1"
                 type="url"
                 value={urlInput}
                 onChange={(e) => setUrlInput(e.target.value)}
                 placeholder="https://example.com/avatar.jpg"
-                className="flex-1 px-3.5 py-2.5 bg-surface-2 border border-border-subtle rounded-[var(--radius-sm)] text-sm text-text-primary placeholder-text-tertiary focus:outline-none focus:border-accent"
+                className="flex-1 px-3.5 py-2.5 bg-surface-2 border border-text-tertiary rounded-[var(--radius-sm)] text-sm text-text-primary placeholder-text-tertiary focus:outline-none focus:border-accent"
               />
               <button
                 type="button"

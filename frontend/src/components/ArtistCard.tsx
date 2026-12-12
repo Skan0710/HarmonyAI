@@ -44,11 +44,11 @@ export const ArtistCard: React.FC<ArtistCardProps> = ({ artist }) => {
         )}
       </div>
 
-      <h3 className="font-medium text-text-primary text-sm line-clamp-1 group-hover:text-accent transition-colors w-full">
+      <div className="font-display font-medium text-text-primary text-sm line-clamp-1 group-hover:text-accent transition-colors w-full">
         <button type="button" onClick={(e) => { e.stopPropagation(); handleClick(); }} className="max-w-full truncate cursor-pointer align-top">
           {artist.name}
         </button>
-      </h3>
+      </div>
       <p className="text-xs text-text-tertiary mt-1 line-clamp-1">{formatListeners(artist.monthlyListeners)}</p>
     </div>
   );

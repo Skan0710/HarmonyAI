@@ -191,7 +191,7 @@ export const ContextCustomizationPanel: React.FC<ContextCustomizationPanelProps>
             {/* 1. Energy Slider */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-medium text-text-secondary flex items-center gap-1.5">
+                <label htmlFor="context-customization-field-1" className="text-xs font-medium text-text-secondary flex items-center gap-1.5">
                   <Zap size={12} className="text-accent" />
                   Desired Energy
                 </label>
@@ -199,7 +199,7 @@ export const ContextCustomizationPanel: React.FC<ContextCustomizationPanelProps>
                   {Math.round(currentEnergy * 100)}%
                 </span>
               </div>
-              <input
+              <input id="context-customization-field-1"
                 type="range"
                 min="0"
                 max="1"
@@ -218,7 +218,7 @@ export const ContextCustomizationPanel: React.FC<ContextCustomizationPanelProps>
             {/* 2. Tempo Slider */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-medium text-text-secondary flex items-center gap-1.5">
+                <label htmlFor="context-customization-field-2" className="text-xs font-medium text-text-secondary flex items-center gap-1.5">
                   <Timer size={12} className="text-accent" />
                   Target Pace
                 </label>
@@ -226,7 +226,7 @@ export const ContextCustomizationPanel: React.FC<ContextCustomizationPanelProps>
                   {currentTempo} BPM
                 </span>
               </div>
-              <input
+              <input id="context-customization-field-2"
                 type="range"
                 min="50"
                 max="180"
@@ -245,7 +245,7 @@ export const ContextCustomizationPanel: React.FC<ContextCustomizationPanelProps>
             {/* 3. Discovery / Novelty Slider */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-medium text-text-secondary flex items-center gap-1.5">
+                <label htmlFor="context-customization-field-3" className="text-xs font-medium text-text-secondary flex items-center gap-1.5">
                   <Compass size={12} className="text-gold" />
                   Discovery Level
                 </label>
@@ -253,7 +253,7 @@ export const ContextCustomizationPanel: React.FC<ContextCustomizationPanelProps>
                   {Math.round(currentDiscovery * 100)}%
                 </span>
               </div>
-              <input
+              <input id="context-customization-field-3"
                 type="range"
                 min="0"
                 max="1"

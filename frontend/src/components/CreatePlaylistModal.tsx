@@ -83,12 +83,13 @@ export const CreatePlaylistModal: React.FC<CreatePlaylistModalProps> = ({
           >
             {/* Header */}
             <div className="flex items-center justify-between border-b border-border-subtle pb-4">
-              <h3 id="create-playlist-title" className="text-lg font-semibold text-text-primary flex items-center gap-2">
+              <h2 id="create-playlist-title" className="text-lg font-semibold text-text-primary flex items-center gap-2">
                 <Sparkles size={17} className="text-accent" strokeWidth={1.75} />
                 Create New Playlist
-              </h3>
+              </h2>
               <button
                 onClick={onClose}
+                aria-label="Close"
                 className="p-1.5 text-text-tertiary hover:text-text-primary rounded-full hover:bg-surface-2 transition-colors cursor-pointer"
               >
                 <X size={16} />
@@ -97,21 +98,21 @@ export const CreatePlaylistModal: React.FC<CreatePlaylistModalProps> = ({
 
             {/* Error Alert */}
             {error && (
-              <div className="p-2.5 bg-danger-wash rounded-[var(--radius-sm)] text-danger text-xs">{error}</div>
+              <div role="alert" className="p-2.5 bg-danger-wash rounded-[var(--radius-sm)] text-danger text-xs">{error}</div>
             )}
 
             {/* Form Inputs */}
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="block text-2xs font-semibold text-text-tertiary uppercase tracking-wider mb-1.5">
+                <label htmlFor="create-playlist-field-1" className="block text-2xs font-semibold text-text-tertiary uppercase tracking-wider mb-1.5">
                   Playlist Name *
                 </label>
-                <SmoothInput
+                <SmoothInput id="create-playlist-field-1"
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="e.g. Chill Vibes, Synthwave Favorites..."
-                  wrapperClassName="w-full bg-surface-2 rounded-[var(--radius-md)] focus-within:ring-1 focus-within:ring-border-strong transition-shadow"
+                  wrapperClassName="w-full border border-text-tertiary bg-surface-2 rounded-[var(--radius-md)] focus-within:ring-1 focus-within:ring-border-strong transition-shadow"
                   className="w-full px-4 py-2.5 text-text-primary placeholder-text-tertiary text-sm"
                   required
                   autoFocus
@@ -119,28 +120,28 @@ export const CreatePlaylistModal: React.FC<CreatePlaylistModalProps> = ({
               </div>
 
               <div>
-                <label className="block text-2xs font-semibold text-text-tertiary uppercase tracking-wider mb-1.5">
+                <label htmlFor="create-playlist-field-2" className="block text-2xs font-semibold text-text-tertiary uppercase tracking-wider mb-1.5">
                   Description (Optional)
                 </label>
-                <textarea
+                <textarea id="create-playlist-field-2"
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Add an optional description for your playlist..."
                   rows={3}
-                  className="w-full px-4 py-2.5 bg-surface-2 rounded-[var(--radius-md)] text-text-primary text-sm placeholder-text-tertiary focus:outline-none focus:ring-1 focus:ring-border-strong transition-shadow resize-none"
+                  className="w-full px-4 py-2.5 border border-text-tertiary bg-surface-2 rounded-[var(--radius-md)] text-text-primary text-sm placeholder-text-tertiary focus:outline-none focus:ring-1 focus:ring-border-strong transition-shadow resize-none"
                 />
               </div>
 
               <div>
-                <label className="block text-2xs font-semibold text-text-tertiary uppercase tracking-wider mb-1.5">
+                <label htmlFor="create-playlist-field-3" className="block text-2xs font-semibold text-text-tertiary uppercase tracking-wider mb-1.5">
                   Cover Image URL (Optional)
                 </label>
-                <SmoothInput
+                <SmoothInput id="create-playlist-field-3"
                   type="url"
                   value={coverImage}
                   onChange={(e) => setCoverImage(e.target.value)}
                   placeholder="https://example.com/cover.jpg"
-                  wrapperClassName="w-full bg-surface-2 rounded-[var(--radius-md)] focus-within:ring-1 focus-within:ring-border-strong transition-shadow"
+                  wrapperClassName="w-full border border-text-tertiary bg-surface-2 rounded-[var(--radius-md)] focus-within:ring-1 focus-within:ring-border-strong transition-shadow"
                   className="w-full px-4 py-2.5 text-text-primary placeholder-text-tertiary text-sm"
                 />
               </div>

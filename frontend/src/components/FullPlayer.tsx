@@ -308,6 +308,8 @@ export const FullPlayer: React.FC<FullPlayerProps> = ({ isOpen, onClose }) => {
                   <div className="relative flex items-center group">
                     <input
                       type="range"
+                      aria-label="Seek"
+                      aria-valuetext={`${formatTime(displayTime)} of ${formatTime(duration)}`}
                       min={0}
                       max={duration || 100}
                       step={0.1}
@@ -323,7 +325,7 @@ export const FullPlayer: React.FC<FullPlayerProps> = ({ isOpen, onClose }) => {
                       onChange={handleSeekChange}
                       onMouseUp={handleSeekEnd}
                       onTouchEnd={handleSeekEnd}
-                      className="w-full h-1.5 bg-white/20 hover:bg-white/30 rounded-full appearance-none cursor-pointer accent-[var(--accent)] relative z-10 transition-colors"
+                      className="w-full h-1.5 bg-white/40 hover:bg-white/50 rounded-full appearance-none cursor-pointer accent-[var(--accent)] relative z-10 transition-colors"
                     />
                     <div
                       className="absolute left-0 h-1.5 bg-accent rounded-full pointer-events-none"
@@ -412,12 +414,14 @@ export const FullPlayer: React.FC<FullPlayerProps> = ({ isOpen, onClose }) => {
                   <div className="relative flex items-center w-24 sm:w-28 group">
                     <input
                       type="range"
+                      aria-label="Volume"
+                      aria-valuetext={`${Math.round((isMuted ? 0 : volume) * 100)}%`}
                       min={0}
                       max={1}
                       step={0.01}
                       value={isMuted ? 0 : volume}
                       onChange={(e) => setVolume(parseFloat(e.target.value))}
-                      className="w-full h-1.5 bg-white/20 hover:bg-white/30 rounded-full appearance-none cursor-pointer accent-[var(--accent)] relative z-10 transition-colors"
+                      className="w-full h-1.5 bg-white/40 hover:bg-white/50 rounded-full appearance-none cursor-pointer accent-[var(--accent)] relative z-10 transition-colors"
                     />
                     <div
                       className="absolute left-0 h-1.5 bg-accent rounded-full pointer-events-none transition-all"
