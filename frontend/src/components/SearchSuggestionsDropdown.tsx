@@ -105,7 +105,7 @@ export const SearchSuggestionsDropdown: React.FC<SearchSuggestionsDropdownProps>
                   e.stopPropagation();
                   removeSearch(item);
                 }}
-                className="opacity-0 group-hover:opacity-100 p-1 text-text-tertiary hover:text-danger rounded transition-opacity cursor-pointer"
+                className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 p-1 text-text-tertiary hover:text-danger rounded transition-opacity cursor-pointer"
                 title="Remove search"
                 aria-label="Remove search"
               >

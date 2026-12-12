@@ -95,7 +95,7 @@ export const AlbumCard: React.FC<AlbumCardProps> = ({ album }) => {
           {/* Hover / Active Play Button Overlay */}
           <div
             className={`absolute inset-0 bg-surface-0/40 backdrop-blur-[2px] transition-opacity duration-300 flex items-center justify-center z-20 ${
-              isThisAlbumPlaying ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
+              isThisAlbumPlaying ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100'
             }`}
           >
             <button
@@ -117,7 +117,9 @@ export const AlbumCard: React.FC<AlbumCardProps> = ({ album }) => {
         </div>
 
         <h3 className="font-semibold text-text-primary text-sm line-clamp-1 group-hover:text-accent transition-colors">
-          {album.title}
+          <button type="button" onClick={(e) => { e.stopPropagation(); handleClick(); }} className="max-w-full truncate cursor-pointer align-top">
+            {album.title}
+          </button>
         </h3>
         <p className="text-xs text-text-tertiary mt-0.5 line-clamp-1">{getArtistName()}</p>
       </div>

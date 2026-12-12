@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useDialog } from '../hooks/useDialog';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import {
@@ -174,9 +175,11 @@ export const LandingPage: React.FC = () => {
   const [trendingSongs, setTrendingSongs] = useState<Song[]>([]);
   const [loadingSongs, setLoadingSongs] = useState<boolean>(true);
   const [mobileNavOpen, setMobileNavOpen] = useState<boolean>(false);
+  const mobileNavRef = useDialog<HTMLElement>(mobileNavOpen, () => setMobileNavOpen(false));
 
   // Sign-in modal state
   const [isAuthModalOpen, setIsAuthModalOpen] = useState<boolean>(false);
+  const authDialogRef = useDialog(isAuthModalOpen, () => setIsAuthModalOpen(false));
   const [selectedSongForAuth, setSelectedSongForAuth] = useState<Song | null>(null);
 
   // Navbar search state
@@ -512,6 +515,10 @@ export const LandingPage: React.FC = () => {
                 className="md:hidden fixed inset-0 z-40 bg-black/60 backdrop-blur-xs"
               />
               <motion.aside
+                ref={mobileNavRef}
+                role="dialog"
+                aria-modal="true"
+                aria-label="Navigation"
                 initial={{ x: '-100%' }}
                 animate={{ x: 0 }}
                 exit={{ x: '-100%' }}
@@ -1016,6 +1023,10 @@ export const LandingPage: React.FC = () => {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 12 }}
               transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+              ref={authDialogRef}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="auth-dialog-title"
               className="relative w-full max-w-md bg-surface-1 border border-border-default rounded-[var(--radius-lg)] p-5 sm:p-7 shadow-2xl z-10 space-y-4 sm:space-y-5 text-left max-h-[88dvh] overflow-y-auto"
             >
               {/* Close Button */}
@@ -1033,7 +1044,7 @@ export const LandingPage: React.FC = () => {
                   <Music size={20} strokeWidth={2} />
                 </div>
                 <div>
-                  <h3 className="text-lg font-semibold text-text-primary font-body">
+                  <h3 id="auth-dialog-title" className="text-lg font-semibold text-text-primary font-body">
                     Log in to listen to music
                   </h3>
                   <p className="text-xs text-text-tertiary">

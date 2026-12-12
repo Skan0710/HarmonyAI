@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useDialog } from '../hooks/useDialog';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   ChevronDown,
@@ -131,20 +132,8 @@ export const FullPlayer: React.FC<FullPlayerProps> = ({ isOpen, onClose }) => {
     };
   }, [isOpen, hasVideo, setVideoSlotRect]);
 
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        if (isQueueOpen) {
-          setQueueOpen(false);
-        } else {
-          handleClose();
-        }
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, isQueueOpen, onClose]);
+  // The queue, when open over the player, handles Escape first (it opened later).
+  const dialogRef = useDialog(isOpen && Boolean(currentSong), handleClose);
 
   useEffect(() => {
     setImgError(false);
@@ -189,6 +178,10 @@ export const FullPlayer: React.FC<FullPlayerProps> = ({ isOpen, onClose }) => {
       <AnimatePresence>
         {isOpen && (
           <motion.div
+            ref={dialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Now playing"
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 24 }}
@@ -275,13 +268,14 @@ export const FullPlayer: React.FC<FullPlayerProps> = ({ isOpen, onClose }) => {
                     <h1 className="font-display text-xl sm:text-2xl text-text-primary line-clamp-2 leading-snug">
                       {currentSong.title}
                     </h1>
-                    <p
+                    <button
+                      type="button"
                       onClick={handleArtistClick}
-                      className="text-sm text-text-tertiary hover:text-text-primary hover:underline cursor-pointer mt-1 truncate transition-colors inline-block"
+                      className="text-sm text-text-tertiary hover:text-text-primary hover:underline cursor-pointer mt-1 truncate transition-colors inline-block max-w-full"
                       title={`Go to ${getArtistName()}'s page`}
                     >
                       {getArtistName()}
-                    </p>
+                    </button>
                   </div>
                   <div className="flex items-center gap-1 shrink-0">
                     <button

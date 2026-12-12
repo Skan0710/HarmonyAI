@@ -4,6 +4,7 @@ import { Sparkles, X } from 'lucide-react';
 import { createPlaylistApi } from '../services/playlistService';
 import type { Playlist } from '../types/music';
 import { SmoothInput } from './ui/SmoothInput';
+import { useDialog } from '../hooks/useDialog';
 
 interface CreatePlaylistModalProps {
   isOpen: boolean;
@@ -23,6 +24,8 @@ export const CreatePlaylistModal: React.FC<CreatePlaylistModalProps> = ({
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const dialogRef = useDialog(isOpen, onClose);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -71,12 +74,16 @@ export const CreatePlaylistModal: React.FC<CreatePlaylistModalProps> = ({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.98 }}
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+            ref={dialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="create-playlist-title"
             onClick={(e) => e.stopPropagation()}
             className="w-full max-w-md bg-surface-1 rounded-[var(--radius-lg)] p-6 sm:p-8 space-y-6"
           >
             {/* Header */}
             <div className="flex items-center justify-between border-b border-border-subtle pb-4">
-              <h3 className="text-lg font-semibold text-text-primary flex items-center gap-2">
+              <h3 id="create-playlist-title" className="text-lg font-semibold text-text-primary flex items-center gap-2">
                 <Sparkles size={17} className="text-accent" strokeWidth={1.75} />
                 Create New Playlist
               </h3>

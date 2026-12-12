@@ -1,4 +1,5 @@
 import React, { useState, useRef } from 'react';
+import { useDialog } from '../hooks/useDialog';
 import { X, Upload, Link as LinkIcon, Sparkles, Trash2, Camera } from 'lucide-react';
 import { apiClient } from '../services/api';
 import { useAuthStore } from '../store/useAuthStore';
@@ -34,6 +35,8 @@ export const EditProfilePictureModal: React.FC<EditProfilePictureModalProps> = (
   const [urlInput, setUrlInput] = useState<string>('');
   const [saving, setSaving] = useState(false);
   const [imgLoadError, setImgLoadError] = useState(false);
+
+  const dialogRef = useDialog(isOpen, onClose);
 
   if (!isOpen) return null;
 
@@ -140,6 +143,10 @@ export const EditProfilePictureModal: React.FC<EditProfilePictureModalProps> = (
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-in fade-in duration-200">
       <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="profile-picture-title"
         className="w-full max-w-lg bg-surface-1 border border-border-strong rounded-[var(--radius-lg)] p-6 shadow-2xl space-y-6 relative"
         onClick={(e) => e.stopPropagation()}
       >
@@ -149,10 +156,11 @@ export const EditProfilePictureModal: React.FC<EditProfilePictureModalProps> = (
             <div className="w-8 h-8 rounded-full bg-accent-wash text-accent flex items-center justify-center">
               <Camera size={16} />
             </div>
-            <h2 className="text-lg font-bold text-text-primary">Update Profile Picture</h2>
+            <h2 id="profile-picture-title" className="text-lg font-bold text-text-primary">Update Profile Picture</h2>
           </div>
           <button
             onClick={onClose}
+            aria-label="Close"
             className="p-1 rounded text-text-tertiary hover:text-text-primary hover:bg-surface-2 transition-colors cursor-pointer"
           >
             <X size={18} />

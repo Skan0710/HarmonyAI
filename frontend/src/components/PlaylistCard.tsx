@@ -65,7 +65,7 @@ export const PlaylistCard: React.FC<PlaylistCardProps> = ({ playlist, onDelete }
           {onDelete && (
             <button
               onClick={handleDeleteClick}
-              className="absolute top-2 right-2 z-20 p-1.5 rounded-full bg-surface-0/70 hover:bg-surface-0 text-text-secondary hover:text-danger opacity-0 group-hover:opacity-100 transition-all duration-200 cursor-pointer"
+              className="absolute top-2 right-2 z-20 p-1.5 rounded-full bg-surface-0/70 hover:bg-surface-0 text-text-secondary hover:text-danger opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 transition-all duration-200 cursor-pointer"
               title="Delete Playlist"
               aria-label="Delete Playlist"
             >
@@ -74,7 +74,7 @@ export const PlaylistCard: React.FC<PlaylistCardProps> = ({ playlist, onDelete }
           )}
 
           {songCount > 0 && (
-            <div className="absolute inset-0 bg-surface-0/40 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+            <div className="absolute inset-0 bg-surface-0/40 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-300 flex items-center justify-center">
               <button
                 onClick={handlePlayClick}
                 className="w-11 h-11 rounded-full bg-accent hover:bg-accent-strong text-text-on-accent flex items-center justify-center transform scale-90 group-hover:scale-100 transition-all duration-300 cursor-pointer"
@@ -88,7 +88,9 @@ export const PlaylistCard: React.FC<PlaylistCardProps> = ({ playlist, onDelete }
 
         <div className="space-y-1">
           <h3 className="font-semibold text-text-primary text-sm leading-snug line-clamp-1 group-hover:text-accent transition-colors">
-            {playlist.name}
+            <button type="button" onClick={(e) => { e.stopPropagation(); handleCardClick(); }} className="max-w-full truncate cursor-pointer align-top">
+              {playlist.name}
+            </button>
           </h3>
           <p className="text-xs text-text-tertiary line-clamp-2 min-h-[2rem]">
             {playlist.description || 'Custom playlist'}

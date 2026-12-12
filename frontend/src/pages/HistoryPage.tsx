@@ -170,22 +170,33 @@ export const HistoryPage: React.FC = () => {
                     </span>
 
                     <div className="col-span-5 flex items-center gap-3 min-w-0">
-                      <div className="relative w-10 h-10 rounded-[var(--radius-artwork)] overflow-hidden bg-surface-2 shrink-0">
-                        <img src={song.coverImage || fallbackCover} alt={song.title} className="w-full h-full object-cover" />
-                        <div className="absolute inset-0 bg-surface-0/50 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                      <button
+                        type="button"
+                        aria-label={`Play ${song.title}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handlePlayItem(item);
+                        }}
+                        className="relative w-10 h-10 rounded-[var(--radius-artwork)] overflow-hidden bg-surface-2 shrink-0 cursor-pointer"
+                      >
+                        <img src={song.coverImage || fallbackCover} alt="" className="w-full h-full object-cover" />
+                        <div className="absolute inset-0 bg-surface-0/50 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 flex items-center justify-center transition-opacity">
                           <Play size={13} className="text-text-primary" fill="currentColor" strokeWidth={0} />
                         </div>
-                      </div>
+                      </button>
 
                       <div className="min-w-0">
-                        <h4
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            navigate(`/songs/${song._id}`);
-                          }}
-                          className="text-sm font-medium text-text-primary truncate hover:text-accent transition-colors"
-                        >
-                          {song.title}
+                        <h4 className="text-sm font-medium text-text-primary">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              navigate(`/songs/${song._id}`);
+                            }}
+                            className="block max-w-full truncate text-left hover:text-accent transition-colors cursor-pointer"
+                          >
+                            {song.title}
+                          </button>
                         </h4>
                         <p className="text-xs text-text-tertiary truncate mt-0.5">{getArtistName(song.artist)}</p>
                       </div>

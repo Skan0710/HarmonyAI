@@ -1,4 +1,5 @@
-import React, { useEffect } from 'react';
+import React from 'react';
+import { useDialog } from '../hooks/useDialog';
 import { Keyboard, X, Sparkles } from 'lucide-react';
 import { useKeyboardShortcutsModalStore } from '../store/useKeyboardShortcutsModalStore';
 
@@ -28,17 +29,9 @@ const ShortcutRow: React.FC<ShortcutRowProps> = ({ label, keys }) => {
 export const KeyboardShortcutsModal: React.FC = () => {
   const { isOpen, close } = useKeyboardShortcutsModalStore();
 
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        close();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, close]);
+  const dialogRef = useDialog(isOpen, close);
+  const singleKeys = useKeyboardShortcutsModalStore((state) => state.singleKeys);
+  const setSingleKeys = useKeyboardShortcutsModalStore((state) => state.setSingleKeys);
 
   if (!isOpen) return null;
 
@@ -49,7 +42,7 @@ export const KeyboardShortcutsModal: React.FC = () => {
         if (e.target === e.currentTarget) close();
       }}
     >
-      <div className="w-full max-w-xl bg-surface-1 border border-border-default rounded-[var(--radius-lg)] shadow-2xl overflow-hidden relative animate-in zoom-in-95 duration-200">
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="shortcuts-title" className="w-full max-w-xl bg-surface-1 border border-border-default rounded-[var(--radius-lg)] shadow-2xl overflow-hidden relative animate-in zoom-in-95 duration-200">
         {/* Modal Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-border-subtle bg-surface-1/80">
           <div className="flex items-center gap-2.5">
@@ -58,7 +51,7 @@ export const KeyboardShortcutsModal: React.FC = () => {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-sm font-bold text-text-primary">Keyboard Shortcuts</h3>
+                <h3 id="shortcuts-title" className="text-sm font-bold text-text-primary">Keyboard Shortcuts</h3>
                 <span className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-gold bg-gold-wash border border-gold-wash px-2 py-0.5 rounded-full">
                   <Sparkles size={10} /> YouTube Music Style
                 </span>
@@ -78,6 +71,16 @@ export const KeyboardShortcutsModal: React.FC = () => {
 
         {/* Modal Content */}
         <div className="p-6 max-h-[75vh] overflow-y-auto space-y-6">
+          <label className="flex items-start gap-2 text-xs text-text-secondary cursor-pointer">
+            <input
+              type="checkbox"
+              checked={singleKeys}
+              onChange={(e) => setSingleKeys(e.target.checked)}
+              className="accent-accent mt-0.5"
+            />
+            <span>Single-key shortcuts. Turn off if they fire by accident or clash with voice control.</span>
+          </label>
+
           {/* Playback Section */}
           <div>
             <h4 className="text-xs font-semibold text-accent uppercase tracking-wider mb-2">Playback</h4>

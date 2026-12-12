@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
+import { useDialog } from '../hooks/useDialog';
 import { AnimatePresence, motion } from 'motion/react';
-import { X, Zap, RefreshCw, ListMusic, Play, Trash2, Plus, Check, GripVertical, ListPlus } from 'lucide-react';
+import { X, Zap, RefreshCw, ListMusic, Play, Trash2, Plus, Check, GripVertical, ListPlus, ChevronUp, ChevronDown } from 'lucide-react';
 import { usePlayer } from '../hooks/usePlayer';
 import { useAuth } from '../hooks/useAuth';
 import { useContextMenuStore } from '../store/useContextMenuStore';
@@ -42,6 +43,10 @@ export const QueueDrawer: React.FC = () => {
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
   const openContextMenu = useContextMenuStore((state) => state.openContextMenu);
+
+  // A side panel on wide screens; full width, and so modal, on phones.
+  const isPhone = typeof window !== 'undefined' && window.innerWidth < 640;
+  const drawerRef = useDialog<HTMLElement>(isQueueOpen, () => setQueueOpen(false), { trap: isPhone });
 
   const loadSessionRecommendations = useCallback(async () => {
     if (!isAuthenticated) return;
@@ -106,6 +111,10 @@ export const QueueDrawer: React.FC = () => {
               (matches YouTube Music's non-blocking side panel), closed only
               via the explicit X button, the Q shortcut, or navigating away. */}
           <motion.aside
+            ref={drawerRef}
+            role="dialog"
+            aria-modal={isPhone || undefined}
+            aria-label="Playback queue"
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
@@ -250,7 +259,7 @@ export const QueueDrawer: React.FC = () => {
                           <div
                             className="text-text-tertiary hover:text-text-primary p-0.5 cursor-grab active:cursor-grabbing shrink-0"
                             title="Drag to reorder"
-                            aria-label="Drag to reorder"
+                            aria-hidden="true"
                             onClick={(e) => e.stopPropagation()}
                           >
                             <GripVertical size={14} />
@@ -275,18 +284,44 @@ export const QueueDrawer: React.FC = () => {
                             <img src={song.coverImage || fallbackCover} alt={song.title} className="w-full h-full object-cover" />
                           </div>
                           <div className="min-w-0 flex-1">
-                            <h4 className={`text-xs font-medium truncate ${isCurrent ? 'text-accent' : 'text-text-primary'}`}>{song.title}</h4>
+                            <h4 className={`text-xs font-medium ${isCurrent ? 'text-accent' : 'text-text-primary'}`}>
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  playQueueIndex(idx);
+                                }}
+                                className="block max-w-full truncate text-left cursor-pointer"
+                              >
+                                {song.title}
+                              </button>
+                            </h4>
                             <p className="text-2xs text-text-tertiary truncate mt-0.5">{getArtistName(song.artist)}</p>
                           </div>
                         </div>
                         <div className="flex items-center gap-2 shrink-0">
                           <span className="text-2xs font-mono text-text-tertiary">{formatDuration(song.duration)}</span>
+                          {([[-1, ChevronUp, 'up'], [1, ChevronDown, 'down']] as const).map(([step, Icon, direction]) => (
+                            <button
+                              key={direction}
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                reorderQueue(idx, idx + step);
+                              }}
+                              disabled={idx + step < 0 || idx + step >= queue.length}
+                              className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 disabled:!opacity-0 p-0.5 text-text-tertiary hover:text-text-primary cursor-pointer"
+                              aria-label={`Move ${song.title} ${direction}`}
+                            >
+                              <Icon size={13} />
+                            </button>
+                          ))}
                           <button
                             onClick={(e) => {
                               e.stopPropagation();
                               removeFromQueue(idx);
                             }}
-                            className="opacity-0 group-hover:opacity-100 p-1 text-text-tertiary hover:text-danger transition-opacity cursor-pointer"
+                            className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 p-1 text-text-tertiary hover:text-danger transition-opacity cursor-pointer"
                             aria-label="Remove from queue"
                           >
                             <Trash2 size={13} />

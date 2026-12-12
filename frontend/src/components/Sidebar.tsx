@@ -1,4 +1,5 @@
 import React from 'react';
+import { useDialog } from '../hooks/useDialog';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { LineHoverText } from './ui/line-hover-link';
@@ -63,6 +64,8 @@ const SidebarContent: React.FC<{ onNavigate?: () => void }> = ({ onNavigate }) =
 };
 
 export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen = false, onClose }) => {
+  const drawerRef = useDialog<HTMLElement>(mobileOpen, () => onClose?.());
+
   return (
     <>
       <aside className="hidden md:flex w-60 shrink-0 flex-col bg-surface-1 bg-[radial-gradient(circle_420px_at_15%_-5%,rgba(255,106,67,0.16),transparent),radial-gradient(circle_360px_at_100%_100%,rgba(217,161,91,0.12),transparent)] border-r border-border-subtle pt-5">
@@ -81,6 +84,10 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen = false, onClose })
               className="md:hidden fixed inset-0 z-40 bg-black/60"
             />
             <motion.aside
+              ref={drawerRef}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Navigation"
               initial={{ x: '-100%' }}
               animate={{ x: 0 }}
               exit={{ x: '-100%' }}

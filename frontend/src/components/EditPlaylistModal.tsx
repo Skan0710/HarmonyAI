@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useDialog } from '../hooks/useDialog';
 import { updatePlaylistApi } from '../services/playlistService';
 import type { Playlist } from '../types/music';
 
@@ -37,6 +38,8 @@ export const EditPlaylistModal: React.FC<EditPlaylistModalProps> = ({
     }
   }, [playlist]);
 
+  const dialogRef = useDialog(Boolean(isOpen && playlist), onClose);
+
   if (!isOpen || !playlist) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -68,15 +71,16 @@ export const EditPlaylistModal: React.FC<EditPlaylistModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="w-full max-w-md bg-surface-1 border border-border-default rounded-[var(--radius-lg)] p-6 sm:p-8 shadow-2xl space-y-6 relative animate-in zoom-in-95 duration-200">
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="edit-playlist-title" className="w-full max-w-md bg-surface-1 border border-border-default rounded-[var(--radius-lg)] p-6 sm:p-8 shadow-2xl space-y-6 relative animate-in zoom-in-95 duration-200">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-border-subtle pb-4">
-          <h3 className="text-xl font-bold text-text-primary flex items-center gap-2">
-            <span>✏️</span>
+          <h3 id="edit-playlist-title" className="text-xl font-bold text-text-primary flex items-center gap-2">
+            <span aria-hidden="true">✏️</span>
             <span>Edit Playlist Details</span>
           </h3>
           <button
             onClick={onClose}
+            aria-label="Close"
             className="text-text-tertiary hover:text-text-primary text-sm font-bold p-1 rounded-[var(--radius-sm)] hover:bg-surface-2 transition-colors cursor-pointer"
           >
             ✕

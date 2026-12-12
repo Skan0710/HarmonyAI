@@ -24,6 +24,11 @@ export const usePlayerKeyboardShortcuts = () => {
       }
 
       const key = e.key;
+
+      // Space must still press the focused button or link.
+      if (key === ' ' && target?.closest('button, a[href], [role="button"]')) return;
+      // Letters, digits and symbols can be switched off (WCAG 2.1.4).
+      if (!useKeyboardShortcutsModalStore.getState().singleKeys && key.length === 1 && key !== ' ' && !e.altKey) return;
       const code = e.code;
       const isShift = e.shiftKey;
       const isAlt = e.altKey;

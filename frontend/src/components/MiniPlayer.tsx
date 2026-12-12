@@ -492,7 +492,7 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({ onExpand }) => {
         <div className="flex items-center justify-between sm:justify-start gap-3 w-full sm:w-1/4 min-w-0">
           <button
             onClick={onExpand}
-            className="flex items-center gap-3 min-w-0 cursor-pointer text-left"
+            className="flex items-center shrink-0 cursor-pointer text-left"
             aria-label="Expand player"
           >
             <div
@@ -509,18 +509,19 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({ onExpand }) => {
                 </div>
               )}
             </div>
+            </button>
             <div className="min-w-0">
               <h4 className="text-sm font-semibold text-text-primary truncate">{currentSong.title}</h4>
-              <p
+              <button
+                type="button"
                 onClick={handleArtistClick}
-                className="text-xs text-text-tertiary hover:text-text-primary hover:underline cursor-pointer truncate mt-0.5"
+                className="block max-w-full text-left text-xs text-text-tertiary hover:text-text-primary hover:underline cursor-pointer truncate mt-0.5"
                 title={`Go to ${getArtistName()}'s page`}
               >
                 {getArtistName()}
-              </p>
+              </button>
               {audioError && <p className="text-[10px] text-danger truncate mt-0.5 font-medium">{audioError}</p>}
             </div>
-          </button>
 
           <button
             onClick={() => toggleLikeSong(currentSong)}

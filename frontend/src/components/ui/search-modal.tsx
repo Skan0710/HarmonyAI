@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useDialog } from "../../hooks/useDialog";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Buildings,
@@ -232,9 +233,13 @@ export function SearchModal({
   const removeTag = (index: number) =>
     setActiveTags((prev) => prev.filter((_, i) => i !== index));
 
+  const dialogRef = useDialog(modal && actualOpen, () => setOpen(false));
+
   const panel = (
     <div
+      ref={dialogRef}
       role={modal ? "dialog" : undefined}
+      aria-label={modal ? "Quick actions and search" : undefined}
       aria-modal={modal ? true : undefined}
       className={cn(
         "mx-auto w-full max-w-xl overflow-hidden rounded-[var(--radius-lg)] border backdrop-blur-xl",
@@ -414,6 +419,8 @@ export function SearchModal({
     <div
       onClick={() => setOpen(false)}
       aria-hidden={!actualOpen}
+      // A closed panel must not be reachable by Tab or screen readers.
+      inert={!actualOpen}
       className={cn(
         "fixed inset-0 z-[var(--z-modal)] flex items-start justify-center p-4 pt-[12vh] transition-opacity duration-200",
         actualOpen ? "opacity-100" : "pointer-events-none opacity-0",

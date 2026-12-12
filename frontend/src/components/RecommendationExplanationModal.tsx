@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useDialog } from '../hooks/useDialog';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   Sparkles,
@@ -105,13 +106,7 @@ export const RecommendationExplanationModal: React.FC<RecommendationExplanationM
     };
   }, [isOpen, song._id]);
 
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) onClose();
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
+  const dialogRef = useDialog(isOpen, onClose);
 
   const rawComponentScores = (song as any).componentScores;
   const rawSources: string[] = (song as any).sources || (explanationData?.contributingSignals?.sources as string[]) || [];
@@ -208,6 +203,10 @@ export const RecommendationExplanationModal: React.FC<RecommendationExplanationM
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.98 }}
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+            ref={dialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Why this song: ${song.title}`}
             onClick={(e) => e.stopPropagation()}
             className="relative w-full max-w-lg bg-surface-1 rounded-[var(--radius-lg)] text-text-primary max-h-[90vh]"
           >

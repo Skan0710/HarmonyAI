@@ -136,27 +136,12 @@ export const SongCard: React.FC<SongCardProps> = ({ song, onPlay, isPlaying }) =
     setIsExplanationModalOpen(true);
   };
 
-  // Only act on Enter/Space when the card itself is focused — nested
-  // controls (play, like, add-to-playlist, etc.) already handle their own
-  // keyboard activation, and bubbling would otherwise double-fire both.
-  const handleCardKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    if (e.target !== e.currentTarget) return;
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      handleCardClick();
-    }
-  };
-
   return (
     <>
       <div
         onClick={handleCardClick}
         onContextMenu={(e) => openContextMenu(e, song)}
-        role="button"
-        tabIndex={0}
-        onKeyDown={handleCardKeyDown}
-        aria-label={isCurrentTrackPlaying ? `Pause ${song.title}` : `Play ${song.title} by ${getArtistName()}`}
-        className={`group relative cursor-pointer bg-surface-1 hover:bg-surface-2 rounded-[var(--radius-md)] p-3 transition-colors duration-[var(--duration-base)] flex flex-col justify-between overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+        className={`group relative cursor-pointer bg-surface-1 hover:bg-surface-2 rounded-[var(--radius-md)] p-3 transition-colors duration-[var(--duration-base)] flex flex-col justify-between overflow-hidden ${
           isCurrentTrackPlaying ? 'ring-1 ring-accent/50 bg-surface-2' : ''
         }`}
       >
@@ -212,11 +197,11 @@ export const SongCard: React.FC<SongCardProps> = ({ song, onPlay, isPlaying }) =
                 </button>
             </div>
 
-            <div className="absolute inset-0 bg-surface-0/40 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+            <div className="absolute inset-0 bg-surface-0/40 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-300 flex items-center justify-center">
               <button
                 onClick={handlePlayClick}
                 className="w-11 h-11 rounded-full bg-accent hover:bg-accent-strong text-text-on-accent flex items-center justify-center transform scale-90 group-hover:scale-100 transition-all duration-300 cursor-pointer"
-                aria-label={`Play ${song.title}`}
+                aria-label={isCurrentTrackPlaying ? `Pause ${song.title}` : `Play ${song.title} by ${getArtistName()}`}
               >
                 {isCurrentTrackPlaying ? (
                   <Pause size={18} fill="currentColor" strokeWidth={0} />

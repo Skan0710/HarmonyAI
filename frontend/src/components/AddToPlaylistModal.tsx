@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useDialog } from '../hooks/useDialog';
 import { AnimatePresence, motion } from 'motion/react';
 import { ListMusic, X, Plus, Check } from 'lucide-react';
 import type { Playlist, Song } from '../types/music';
@@ -47,6 +48,8 @@ export const AddToPlaylistModal: React.FC<AddToPlaylistModalProps> = ({
       setActionMessage(null);
     }
   }, [isOpen]);
+
+  const dialogRef = useDialog(Boolean(isOpen && song), onClose);
 
   if (!song) return null;
 
@@ -134,12 +137,16 @@ export const AddToPlaylistModal: React.FC<AddToPlaylistModalProps> = ({
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 8, scale: 0.98 }}
               transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+              ref={dialogRef}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="add-to-playlist-title"
               onClick={(e) => e.stopPropagation()}
               className="w-full max-w-sm bg-surface-1 rounded-[var(--radius-lg)] p-5 sm:p-6 space-y-5"
             >
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-base font-semibold text-text-primary flex items-center gap-2">
+                  <h3 id="add-to-playlist-title" className="text-base font-semibold text-text-primary flex items-center gap-2">
                     <ListMusic size={16} className="text-accent" strokeWidth={1.75} />
                     Add to playlist
                   </h3>
@@ -147,6 +154,7 @@ export const AddToPlaylistModal: React.FC<AddToPlaylistModalProps> = ({
                 </div>
                 <button
                   onClick={onClose}
+                  aria-label="Close"
                   className="p-1.5 text-text-tertiary hover:text-text-primary rounded-full hover:bg-surface-2 transition-colors cursor-pointer"
                 >
                   <X size={16} />

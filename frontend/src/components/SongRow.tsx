@@ -56,32 +56,19 @@ export const SongRow: React.FC<SongRowProps> = ({ song, index, onPlay }) => {
     activatePlay();
   };
 
-  // Only act on Enter/Space when the row itself is focused — a nested
-  // control (the play button, like button, etc.) already handles its own
-  // keyboard activation, and bubbling would otherwise double-fire both.
-  const handleRowKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    if (e.target !== e.currentTarget) return;
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      activatePlay();
-    }
-  };
-
+  // The row is a mouse target only. Keyboard users get the play button inside it,
+  // because a button cannot contain other buttons.
   return (
     <div
       onClick={activatePlay}
       onContextMenu={(e) => openContextMenu(e, song)}
-      role="button"
-      tabIndex={0}
-      onKeyDown={handleRowKeyDown}
-      aria-label={isCurrentlyPlaying ? `Pause ${song.title}` : `Play ${song.title} by ${getArtistName()}`}
-      className="group flex items-center gap-3.5 sm:gap-4 py-3 px-2.5 sm:px-3 -mx-2 sm:-mx-3 rounded-[var(--radius-md)] hover:bg-surface-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+      className="group flex items-center gap-3.5 sm:gap-4 py-3 px-2.5 sm:px-3 -mx-2 sm:-mx-3 rounded-[var(--radius-md)] hover:bg-surface-2 transition-colors cursor-pointer"
     >
       {/* Play button / Track number */}
       <button
         type="button"
         onClick={handlePlay}
-        aria-label={isCurrentlyPlaying ? `Pause ${song.title}` : `Play ${song.title}`}
+        aria-label={isCurrentlyPlaying ? `Pause ${song.title}` : `Play ${song.title} by ${getArtistName()}`}
         title={isCurrentlyPlaying ? 'Pause' : 'Play'}
         className="relative w-8 h-8 flex items-center justify-center rounded-full hover:bg-surface-3 text-text-tertiary hover:text-text-primary transition-all cursor-pointer shrink-0 focus-visible:ring-2 focus-visible:ring-accent"
       >
@@ -98,10 +85,10 @@ export const SongRow: React.FC<SongRowProps> = ({ song, index, onPlay }) => {
           </>
         ) : (
           <>
-            <span className="text-xs sm:text-sm font-mono text-text-tertiary font-semibold tabular-nums transition-opacity duration-150 group-hover:opacity-0">
+            <span aria-hidden="true" className="text-xs sm:text-sm font-mono text-text-tertiary font-semibold tabular-nums transition-opacity duration-150 group-hover:opacity-0 group-focus-within:opacity-0">
               {String(index + 1).padStart(2, '0')}
             </span>
-            <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-150 text-text-primary hover:text-accent">
+            <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-150 text-text-primary hover:text-accent">
               <Play size={16} fill="currentColor" strokeWidth={0} className="ml-0.5" />
             </div>
           </>
