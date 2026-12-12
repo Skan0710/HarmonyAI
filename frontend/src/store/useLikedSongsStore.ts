@@ -51,7 +51,7 @@ export const useLikedSongsStore = create<LikedSongsState>((set, get) => ({
       if (error && updatedIds === null) {
         // Rollback on error
         set({ likedSongIds, likedSongs });
-        toast.error('Failed to update liked songs');
+        toast.error("Couldn't update liked songs. Try again.");
       } else if (updatedIds) {
         set({ likedSongIds: updatedIds });
       }
@@ -66,7 +66,7 @@ export const useLikedSongsStore = create<LikedSongsState>((set, get) => ({
       if (error && updatedIds === null) {
         // Rollback on error
         set({ likedSongIds, likedSongs });
-        toast.error('Failed to add to liked songs');
+        toast.error("Couldn't add to liked songs. Try again.");
       } else if (updatedIds) {
         set({ likedSongIds: updatedIds });
       }

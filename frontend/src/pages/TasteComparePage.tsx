@@ -34,7 +34,7 @@ export const TasteComparePage: React.FC = () => {
   const invite = async () => {
     const { data, error } = await createTasteInviteApi();
     if (!data) {
-      toast.error(error || 'Could not create a link');
+      toast.error(error || "Couldn't create a link. Try again.");
       return;
     }
     const url = `${window.location.origin}/compare/${data.token}`;

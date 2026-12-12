@@ -25,7 +25,7 @@ export const ImportPlaylistButton: React.FC = () => {
       const name = file.name.replace(/\.csv$/i, '').replace(/[_-]+/g, ' ').trim() || 'Imported playlist';
       const { data, error } = await importPlaylistApi(name, tracks.slice(0, MAX_TRACKS));
       if (error || !data) {
-        toast.error(error || 'Import failed');
+        toast.error(error || "Couldn't import that file. Try again.");
       } else if (!data.playlistId) {
         toast.error('None of those tracks are in the HarmonyAI catalog.');
       } else {

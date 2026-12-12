@@ -186,7 +186,7 @@ export const AIPlaylistGeneratorPage: React.FC = () => {
       });
 
       if (createError || !playlist) {
-        setSaveError(createError || 'Failed to save playlist');
+        setSaveError(createError || "Couldn't save playlist. Try again.");
         setIsSaving(false);
         return;
       }
@@ -202,7 +202,7 @@ export const AIPlaylistGeneratorPage: React.FC = () => {
       setSaveSuccessId(playlist._id);
     } catch (err: any) {
       setIsSaving(false);
-      setSaveError(err.message || 'An unexpected error occurred while saving.');
+      setSaveError("Couldn't save the playlist. Try again.");
     }
   };
 

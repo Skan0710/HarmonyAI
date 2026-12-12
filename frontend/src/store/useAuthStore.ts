@@ -73,7 +73,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       const needsVerification = response.status === 403 && response.code === 'EMAIL_NOT_VERIFIED';
       set({
         isLoading: false,
-        error: response.error || 'Failed to authenticate.',
+        error: response.error || "Couldn't sign you in. Check your email and password.",
         isAuthenticated: false,
         pendingVerificationEmail: needsVerification ? credentials.email.trim().toLowerCase() : null,
       });
@@ -106,7 +106,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     if (response.error || !response.data?.data) {
       set({
         isLoading: false,
-        error: response.error || 'Failed to create account.',
+        error: response.error || "Couldn't create your account. Try again.",
         isAuthenticated: false,
       });
       return false;
@@ -148,7 +148,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     if (response.error || !response.data?.data?.user) {
       set({
         isLoading: false,
-        error: response.error || 'Verification failed.',
+        error: response.error || "Couldn't verify that code. Try again.",
       });
       return false;
     }
@@ -179,7 +179,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     if (response.error) {
       set({
         isLoading: false,
-        error: response.error || 'Failed to resend verification code.',
+        error: response.error || "Couldn't resend verification code. Try again.",
       });
       return false;
     }
@@ -198,7 +198,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     if (response.error) {
       set({
         isLoading: false,
-        error: response.error || 'Failed to send reset code.',
+        error: response.error || "Couldn't send reset code. Try again.",
       });
       return false;
     }
@@ -217,7 +217,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     if (response.error) {
       set({
         isLoading: false,
-        error: response.error || 'Failed to reset password.',
+        error: response.error || "Couldn't reset password. Try again.",
       });
       return false;
     }

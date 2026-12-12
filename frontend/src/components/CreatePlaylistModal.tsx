@@ -45,7 +45,7 @@ export const CreatePlaylistModal: React.FC<CreatePlaylistModalProps> = ({
     });
 
     if (err || !playlist) {
-      setError(err || 'Failed to create playlist');
+      setError(err || "Couldn't create playlist. Try again.");
       setLoading(false);
     } else {
       setLoading(false);

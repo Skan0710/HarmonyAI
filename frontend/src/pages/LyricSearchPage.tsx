@@ -31,7 +31,7 @@ export const LyricSearchPage: React.FC = () => {
     setLoading(true);
     const { data, error: err } = extractEnvelopeData<LyricResponse>(
       await apiClient(`/search/lyrics?q=${encodeURIComponent(query.trim())}`),
-      'Lyric search failed'
+      "Couldn't search lyrics. Try again."
     );
     setResponse(data);
     setError(err);

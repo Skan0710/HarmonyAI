@@ -79,7 +79,7 @@ export const PlaylistDetailPage: React.FC = () => {
     if (!id) return;
     const { token, error: err } = await createCollaboratorInviteApi(id);
     if (!token) {
-      toast.error(err || 'Could not create an invite link');
+      toast.error(err || "Couldn't create an invite link. Try again.");
       return;
     }
     const url = `${window.location.origin}/playlists/join/${token}`;
@@ -119,7 +119,7 @@ export const PlaylistDetailPage: React.FC = () => {
       if (!window.confirm('This playlist is private. Make it public so anyone with the link can view it?')) return;
       const { playlist: updated, error: err } = await updatePlaylistApi(id, { visibility: 'public' });
       if (err || !updated) {
-        toast.error(err || 'Could not make the playlist public');
+        toast.error(err || "Couldn't make the playlist public. Try again.");
         return;
       }
       setPlaylist(updated);
@@ -164,7 +164,7 @@ export const PlaylistDetailPage: React.FC = () => {
       setIsDeleteModalOpen(false);
       navigate('/playlists', { replace: true });
     } else {
-      alert(err || 'Failed to delete playlist');
+      alert(err || "Couldn't delete playlist. Try again.");
     }
   };
 

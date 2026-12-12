@@ -55,7 +55,7 @@ export const WelcomePage: React.FC = () => {
   }, [search]);
 
   const toggle = async (save: () => Promise<boolean>) => {
-    if (!(await save())) toast.error('Could not save that choice. Please try again.');
+    if (!(await save())) toast.error("Couldn't save that choice. Try again.");
   };
 
   const picks = favoriteArtists.length + favoriteGenres.length;

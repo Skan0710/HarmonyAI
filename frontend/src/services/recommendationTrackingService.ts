@@ -68,10 +68,10 @@ export const submitRecommendationFeedbackApi = async (
       }),
     });
 
-    const result = extractEnvelopeData(response, 'Failed to submit feedback');
+    const result = extractEnvelopeData(response, "Couldn't submit feedback. Try again.");
     return { success: !result.error, error: result.error };
   } catch (err: any) {
-    return { success: false, error: err?.message || 'Network error submitting feedback' };
+    return { success: false, error: "Can't reach HarmonyAI. Check your connection and try again." };
   }
 };
 

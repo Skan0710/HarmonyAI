@@ -57,7 +57,7 @@ export const IntegrationsPage: React.FC = () => {
   const beginLastfm = async () => {
     const { data, error: err } = await startLastfmApi();
     if (data) setLastfm(data);
-    else toast.error(err || 'Could not start Last.fm sign-in');
+    else toast.error(err || "Couldn't start Last.fm sign-in. Try again.");
   };
 
   const finishLastfm = async () => {

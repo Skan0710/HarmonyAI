@@ -33,7 +33,7 @@ export const fetchUserPreferencesApi = async (): Promise<{
   error: string | null;
 }> => {
   const response = await apiClient<PreferencesApiResponse>('/users/preferences');
-  const result = extractEnvelopeData(response, 'Failed to fetch preferences');
+  const result = extractEnvelopeData(response, "Couldn't load preferences. Try again.");
   return {
     favoriteArtists: result.data?.favoriteArtists || [],
     favoriteGenres: result.data?.favoriteGenres || [],
@@ -47,7 +47,7 @@ export const addFavoriteArtistApi = async (
   const response = await apiClient<FavoriteArtistsApiResponse>(`/users/favorite-artists/${artistId}`, {
     method: 'POST',
   });
-  const result = extractEnvelopeData(response, 'Failed to add favorite artist');
+  const result = extractEnvelopeData(response, "Couldn't add favorite artist. Try again.");
   return { favoriteArtists: result.data?.favoriteArtists ?? null, error: result.error };
 };
 
@@ -57,7 +57,7 @@ export const removeFavoriteArtistApi = async (
   const response = await apiClient<FavoriteArtistsApiResponse>(`/users/favorite-artists/${artistId}`, {
     method: 'DELETE',
   });
-  const result = extractEnvelopeData(response, 'Failed to remove favorite artist');
+  const result = extractEnvelopeData(response, "Couldn't remove favorite artist. Try again.");
   return { favoriteArtists: result.data?.favoriteArtists ?? null, error: result.error };
 };
 
@@ -67,7 +67,7 @@ export const addFavoriteGenreApi = async (
   const response = await apiClient<FavoriteGenresApiResponse>(`/users/favorite-genres/${genreId}`, {
     method: 'POST',
   });
-  const result = extractEnvelopeData(response, 'Failed to add favorite genre');
+  const result = extractEnvelopeData(response, "Couldn't add favorite genre. Try again.");
   return { favoriteGenres: result.data?.favoriteGenres ?? null, error: result.error };
 };
 
@@ -77,6 +77,6 @@ export const removeFavoriteGenreApi = async (
   const response = await apiClient<FavoriteGenresApiResponse>(`/users/favorite-genres/${genreId}`, {
     method: 'DELETE',
   });
-  const result = extractEnvelopeData(response, 'Failed to remove favorite genre');
+  const result = extractEnvelopeData(response, "Couldn't remove favorite genre. Try again.");
   return { favoriteGenres: result.data?.favoriteGenres ?? null, error: result.error };
 };

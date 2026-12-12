@@ -34,7 +34,7 @@ export interface IntegrationStatus {
 const call = async <T>(path: string, method = 'GET', body?: unknown) =>
   extractEnvelopeData<T>(
     await apiClient(`/social${path}`, { method, ...(body ? { body: JSON.stringify(body) } : {}) }),
-    'Request failed'
+    "That didn't work. Try again."
   );
 
 export const createTasteInviteApi = () => call<{ token: string }>('/taste-invite', 'POST');

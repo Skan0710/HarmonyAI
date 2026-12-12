@@ -68,7 +68,7 @@ const renderShareCard = (content: ShareCardContent): Promise<Blob> => {
   ctx.fillText('HarmonyAI', MARGIN, HEIGHT - 60);
 
   return new Promise((resolve, reject) => {
-    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('Could not create image'))), 'image/png');
+    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("Couldn't create image. Try again."))), 'image/png');
   });
 };
 

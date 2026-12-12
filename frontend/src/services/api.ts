@@ -32,13 +32,13 @@ export const apiClient = async <T = unknown>(
         localStorage.removeItem('harmonyai_token');
       }
 
-      let errorMessage = data?.message || `Request failed with status ${response.status}`;
+      let errorMessage = data?.message || "That didn't work. Try again.";
       if (response.status === 401) {
-        errorMessage = data?.message || 'Authentication session expired. Please sign in again.';
+        errorMessage = data?.message || "You've been signed out. Sign in again.";
       } else if (response.status === 403) {
-        errorMessage = data?.message || 'You do not have permission to access this resource.';
-      } else if (response.status === 500) {
-        errorMessage = 'Internal server error. Please try again later.';
+        errorMessage = data?.message || "You don't have access to this.";
+      } else if (response.status >= 500) {
+        errorMessage = "Something went wrong on our end. Try again in a minute.";
       }
 
       return {
@@ -52,9 +52,10 @@ export const apiClient = async <T = unknown>(
       data: data as T,
       status: response.status,
     };
-  } catch (error) {
+  } catch {
     return {
-      error: error instanceof Error ? error.message : 'Network connection error. Please check your backend server.',
+      // The browser's own text ("Failed to fetch") means nothing to a listener.
+      error: "Can't reach HarmonyAI. Check your connection and try again.",
       status: 500,
     };
   }

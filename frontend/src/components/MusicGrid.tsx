@@ -54,7 +54,7 @@ export const MusicGrid: React.FC<MusicGridProps> = ({
     return (
       <div className="my-8 p-8 bg-surface-1 rounded-[var(--radius-lg)] text-center flex flex-col items-center justify-center max-w-lg mx-auto">
         <AlertTriangle size={26} className="text-danger mb-4" strokeWidth={1.5} />
-        <h3 className="text-base font-semibold text-text-primary mb-1">Failed to load music</h3>
+        <h3 className="text-base font-semibold text-text-primary mb-1">Couldn't load music</h3>
         <p className="text-sm text-text-tertiary mb-5">{error}</p>
         {onRetry && (
           <button

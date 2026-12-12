@@ -36,7 +36,7 @@ export const LyricsPanel: React.FC<LyricsPanelProps> = ({
         setLyrics(res.lyrics);
       } else {
         setLyrics(null);
-        setError(res.error || 'Lyrics unavailable');
+        setError(res.error || "Lyrics aren't available for this song.");
       }
       setLoading(false);
     });

@@ -69,7 +69,7 @@ export const ProfilePage: React.FC = () => {
       setNewPassword('');
       setPasswordStatus({ type: 'success', text: 'Password updated successfully.' });
     } else {
-      setPasswordStatus({ type: 'error', text: res.error || 'Failed to update password.' });
+      setPasswordStatus({ type: 'error', text: res.error || "Couldn't update password. Try again." });
     }
   };
 
@@ -86,7 +86,7 @@ export const ProfilePage: React.FC = () => {
     if (res.ok) {
       navigate('/login', { replace: true });
     } else {
-      setDeleteError(res.error || 'Failed to delete account.');
+      setDeleteError(res.error || "Couldn't delete account. Try again.");
     }
   };
 

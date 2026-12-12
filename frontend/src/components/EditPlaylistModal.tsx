@@ -60,7 +60,7 @@ export const EditPlaylistModal: React.FC<EditPlaylistModalProps> = ({
     });
 
     if (err || !updated) {
-      setError(err || 'Failed to update playlist');
+      setError(err || "Couldn't update playlist. Try again.");
       setLoading(false);
     } else {
       setLoading(false);

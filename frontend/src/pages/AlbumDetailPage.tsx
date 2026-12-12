@@ -109,7 +109,7 @@ export const AlbumDetailPage: React.FC = () => {
           </svg>
         </div>
         <h2 className="text-xl font-bold text-text-primary mb-2">Album Not Found</h2>
-        <p className="text-sm text-text-tertiary mb-6">{error || 'The requested album could not be found.'}</p>
+        <p className="text-sm text-text-tertiary mb-6">{error || "We couldn't find that album."}</p>
         <button
           onClick={() => navigate('/library')}
           className="px-5 py-2.5 bg-accent hover:bg-accent-strong text-text-on-accent font-medium text-sm rounded-[var(--radius-pill)] transition-colors cursor-pointer"

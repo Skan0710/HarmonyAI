@@ -100,7 +100,7 @@ export const MoodActivityDiscoverySection: React.FC<MoodActivityDiscoverySection
       setLoading(false);
 
       if (fallbackRes.error && (!resultItems || resultItems.length === 0)) {
-        setError(fallbackRes.error || apiError || 'Failed to load context recommendations');
+        setError(fallbackRes.error || apiError || "Couldn't load context recommendations. Try again.");
       } else {
         lastFetchedSignatureRef.current = signature;
         setSongs(fallbackRes.songs);
@@ -108,7 +108,7 @@ export const MoodActivityDiscoverySection: React.FC<MoodActivityDiscoverySection
       }
     } catch (err: any) {
       setLoading(false);
-      setError(err?.message || 'Network error fetching context recommendations');
+      setError("Can't reach HarmonyAI. Check your connection and try again.");
     }
   }, [songs.length]);
 

@@ -34,7 +34,7 @@ export const RecommendationEvaluationDashboardPage: React.FC = () => {
         setError(resHybrid.error);
       }
     } catch (err: any) {
-      setError(err.message || 'Failed to run benchmark evaluation');
+      setError(err.message || "Couldn't run the evaluation. Try again.");
     } finally {
       setLoading(false);
     }

@@ -132,7 +132,7 @@ export const fetchCollaborativeRecommendationsApi = async (
     `/recommendations/collaborative?limit=${limit}`,
     { method: 'GET' }
   );
-  const result = extractEnvelopeData(response, 'Failed to fetch collaborative recommendations');
+  const result = extractEnvelopeData(response, "Couldn't load collaborative recommendations. Try again.");
   return { songs: result.data || [], error: result.error };
 };
 
@@ -149,7 +149,7 @@ export const fetchHybridRecommendationsApi = async (
     { method: 'GET' }
   );
 
-  const result = extractEnvelopeData(response, 'Failed to fetch hybrid recommendations');
+  const result = extractEnvelopeData(response, "Couldn't load hybrid recommendations. Try again.");
   const rawItems = result.data || [];
   const songs = rawItems
     .filter((item) => Boolean(item.song))
@@ -187,7 +187,7 @@ export const fetchContextualRecommendationsApi = async (params: {
     { method: 'GET' }
   );
 
-  const result = extractEnvelopeData(response, 'Failed to fetch contextual recommendations');
+  const result = extractEnvelopeData(response, "Couldn't load contextual recommendations. Try again.");
   const rawItems = result.data || [];
   const songs = rawItems.filter((item) => Boolean(item.song)).map((item) => item.song);
 
@@ -207,7 +207,7 @@ export const fetchSessionRecommendationsApi = async (
     { method: 'GET' }
   );
 
-  const result = extractEnvelopeData(response, 'Failed to fetch session recommendations');
+  const result = extractEnvelopeData(response, "Couldn't load session recommendations. Try again.");
   const rawItems = result.data || [];
   const songs = rawItems.filter((item) => Boolean(item.song)).map((item) => item.song);
 
@@ -254,7 +254,7 @@ export const fetchSmartAutoplayApi = async (params: {
     { method: 'GET' }
   );
 
-  const result = extractEnvelopeData(response, 'Failed to fetch autoplay candidates');
+  const result = extractEnvelopeData(response, "Couldn't load autoplay candidates. Try again.");
   const payload = response.data;
   const rawQueue: AutoplayTrackResponse[] = payload?.queue || [];
   const rawCandidates: AutoplayCandidateResponse[] =
@@ -312,7 +312,7 @@ export const fetchRecommendationExplanationApi = async (
     { method: 'GET' }
   );
 
-  const result = extractEnvelopeData(response, 'Failed to fetch recommendation explanation');
+  const result = extractEnvelopeData(response, "Couldn't load recommendation explanation. Try again.");
   return {
     data: result.data || null,
     error: result.error,
@@ -390,7 +390,7 @@ export const fetchContextAwareRecommendationsApi = async (params: {
       { method: 'GET' }
     );
 
-    const result = extractEnvelopeData(response, 'Failed to fetch context-aware recommendations');
+    const result = extractEnvelopeData(response, "Couldn't load context-aware recommendations. Try again.");
     return {
       data: result.data || [],
       contextInfo: response.data?.context || null,
@@ -400,7 +400,7 @@ export const fetchContextAwareRecommendationsApi = async (params: {
     return {
       data: [],
       contextInfo: null,
-      error: err?.message || 'Network error fetching context-aware recommendations',
+      error: "Can't reach HarmonyAI. Check your connection and try again.",
     };
   }
 };

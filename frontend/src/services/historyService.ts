@@ -40,7 +40,7 @@ export const fetchListeningHistoryApi = async (
   limit: number = 50
 ): Promise<{ history: HistoryItem[] | null; error: string | null }> => {
   const response = await apiClient<HistoryResponse>(`/history?limit=${limit}`);
-  const res = extractEnvelopeData<HistoryItem[]>(response, 'Failed to fetch listening history');
+  const res = extractEnvelopeData<HistoryItem[]>(response, "Couldn't load listening history. Try again.");
   return { history: res.data, error: res.error };
 };
 
@@ -48,6 +48,6 @@ export const fetchRecentlyPlayedApi = async (
   limit: number = 20
 ): Promise<{ songs: Song[] | null; error: string | null }> => {
   const response = await apiClient<RecentlyPlayedResponse>(`/history/recently-played?limit=${limit}`);
-  const res = extractEnvelopeData<Song[]>(response, 'Failed to fetch recently played songs');
+  const res = extractEnvelopeData<Song[]>(response, "Couldn't load recently played songs. Try again.");
   return { songs: res.data, error: res.error };
 };

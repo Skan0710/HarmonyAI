@@ -73,7 +73,7 @@ export const useAssistantStore = create<AssistantState>((set, get) => ({
     const response = await sendAssistantMessage(trimmed);
 
     if (!response.success || !response.data) {
-      const errorText = response.error || 'Failed to process assistant request. Please try again.';
+      const errorText = response.error || "Couldn't answer that. Try again.";
       const assistantErrMsg: AssistantMessage = {
         id: `assist-${Date.now()}`,
         sender: 'assistant',

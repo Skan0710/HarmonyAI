@@ -55,7 +55,7 @@ export const fetchMusicDnaProfileApi = async (
   const response = await apiClient<{ success: boolean; data?: MusicDnaProfile; message?: string }>(
     `/recommendations/music-dna?limit=${limit}`
   );
-  const result = extractEnvelopeData(response, 'Failed to fetch Music DNA profile');
+  const result = extractEnvelopeData(response, "Couldn't load Music DNA profile. Try again.");
   return { profile: result.data, error: result.error };
 };
 
@@ -106,7 +106,7 @@ export const fetchMusicDnaEvolutionOverviewApi = async (
   const response = await apiClient<{ success: boolean; data?: MusicDnaEvolutionOverview; message?: string }>(
     `/recommendations/music-dna/evolution?limit=${limit}`
   );
-  const result = extractEnvelopeData(response, 'Failed to fetch Music DNA evolution overview');
+  const result = extractEnvelopeData(response, "Couldn't load Music DNA evolution overview. Try again.");
   return { overview: result.data, error: result.error };
 };
 
@@ -168,7 +168,7 @@ export const fetchPersonalMusicTwinApi = async (
   const response = await apiClient<{ success: boolean; data?: PersonalMusicTwin; message?: string }>(
     `/recommendations/personal-music-twin?limit=${limit}`
   );
-  const result = extractEnvelopeData(response, 'Failed to fetch Personal Music Twin');
+  const result = extractEnvelopeData(response, "Couldn't load Personal Music Twin. Try again.");
   return { twin: result.data, error: result.error };
 };
 
@@ -189,7 +189,7 @@ export const fetchDiscoveryModesApi = async (): Promise<{
   const response = await apiClient<{ success: boolean; data?: Record<string, DiscoveryModeConfig> }>(
     '/recommendations/modes'
   );
-  const result = extractEnvelopeData(response, 'Failed to fetch discovery modes');
+  const result = extractEnvelopeData(response, "Couldn't load discovery modes. Try again.");
   return { modes: result.data || {}, error: result.error };
 };
 

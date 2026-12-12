@@ -100,7 +100,7 @@ export const EditProfilePictureModal: React.FC<EditProfilePictureModalProps> = (
     });
 
     if (response.error) {
-      toast.error(response.error || 'Failed to update profile picture');
+      toast.error(response.error || "Couldn't update profile picture. Try again.");
       setSaving(false);
       return;
     }
@@ -119,7 +119,7 @@ export const EditProfilePictureModal: React.FC<EditProfilePictureModalProps> = (
     });
 
     if (response.error) {
-      toast.error('Failed to remove profile picture');
+      toast.error("Couldn't remove profile picture. Try again.");
       setSaving(false);
       return;
     }

@@ -160,7 +160,7 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({ onExpand }) => {
   useEffect(() => {
     if (youtubeVideoId === null && !fallbackAudioUrl) {
       setIsLoadingAudio(false);
-      setAudioError('Playback unavailable for this track');
+      setAudioError("Can't play this song. Try another one.");
     }
   }, [youtubeVideoId, fallbackAudioUrl]);
 
@@ -219,7 +219,7 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({ onExpand }) => {
       if (playPromise !== undefined) {
         playPromise.catch((err) => {
           if (err.name !== 'AbortError') {
-            setAudioError('Playback failed.');
+            setAudioError("Can't play this song. Try another one.");
             pause();
           }
         });
@@ -319,7 +319,7 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({ onExpand }) => {
       setYoutubeVideoId(null);
       return;
     }
-    setAudioError('Stream unavailable');
+    setAudioError("Can't play this song. Try another one.");
     pause();
   };
 

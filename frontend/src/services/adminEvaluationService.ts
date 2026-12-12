@@ -43,9 +43,9 @@ export const fetchRecommendationEvaluationApi = async (
 
     return {
       metrics: null,
-      error: response.data?.message || 'Failed to fetch recommendation evaluation metrics',
+      error: response.data?.message || "Couldn't load recommendation evaluation metrics. Try again.",
     };
   } catch (err: any) {
-    return { metrics: null, error: err.message || 'Failed to fetch evaluation metrics' };
+    return { metrics: null, error: err.message || "Couldn't load evaluation metrics. Try again." };
   }
 };

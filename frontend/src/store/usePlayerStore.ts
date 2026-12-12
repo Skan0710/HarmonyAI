@@ -577,7 +577,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
         }
       }
     } catch (err: any) {
-      set({ autoplayError: err?.message || 'Autoplay recommendation service unavailable' });
+      set({ autoplayError: "Couldn't find more songs. Try again." });
     }
 
     set({ isAutoplayLoading: false });

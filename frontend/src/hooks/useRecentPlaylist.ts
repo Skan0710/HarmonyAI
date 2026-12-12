@@ -73,7 +73,7 @@ export const useRecentPlaylist = () => {
           openModalFallback();
           return;
         }
-        toast.error(error || 'Failed to add to playlist');
+        toast.error(error || "Couldn't add to playlist. Try again.");
         return;
       }
 

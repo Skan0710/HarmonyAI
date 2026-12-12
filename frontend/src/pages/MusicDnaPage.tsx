@@ -137,7 +137,7 @@ export const MusicDnaPage: React.FC = () => {
       );
       if (outcome === 'downloaded') toast.success('Card downloaded');
     } catch {
-      toast.error('Could not create the share card');
+      toast.error("Couldn't create the share card. Try again.");
     }
   };
 

@@ -96,7 +96,7 @@ export const AddToPlaylistModal: React.FC<AddToPlaylistModalProps> = ({
     if (err || !updated) {
       setPlaylists(previousPlaylists);
       setActionMessage(null);
-      setError(err || 'Failed to update playlist');
+      setError(err || "Couldn't update playlist. Try again.");
     } else {
       broadcastPlaylistUpdated(playlist._id);
       setPlaylists((prev) =>

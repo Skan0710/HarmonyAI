@@ -128,7 +128,7 @@ export const SongContextMenu: React.FC = () => {
       await navigator.clipboard.writeText(url);
       toast.success('Song link copied to clipboard!');
     } catch {
-      toast.error('Failed to copy link');
+      toast.error("Couldn't copy link. Try again.");
     }
     closeContextMenu();
   };

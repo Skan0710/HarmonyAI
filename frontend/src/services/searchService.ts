@@ -182,7 +182,7 @@ export const searchGlobal = async (
     `/search?q=${encodeURIComponent(trimmed)}&limit=${limit}`
   );
 
-  const res = extractEnvelopeData<GroupedSearchResults>(response, 'Failed to search catalog');
+  const res = extractEnvelopeData<GroupedSearchResults>(response, "Couldn't search catalog. Try again.");
   return { results: res.data, error: res.error };
 };
 
@@ -205,7 +205,7 @@ export const searchUnifiedDiscovery = async (
   const endpoint = `/search/discover?${queryParams.toString()}`;
   const response = await apiClient<UnifiedDiscoveryApiResponse>(endpoint);
 
-  const res = extractEnvelopeData<UnifiedDiscoveryResponse>(response, 'Failed to discover music');
+  const res = extractEnvelopeData<UnifiedDiscoveryResponse>(response, "Couldn't discover music. Try again.");
   return { discovery: res.data, error: res.error };
 };
 
@@ -222,6 +222,6 @@ export const getSearchSuggestions = async (
     `/search/suggestions?q=${encodeURIComponent(trimmed)}&limit=${limit}`
   );
 
-  const res = extractEnvelopeData<SearchSuggestionResponse>(response, 'Failed to get suggestions');
+  const res = extractEnvelopeData<SearchSuggestionResponse>(response, "Couldn't get suggestions. Try again.");
   return { suggestions: res.data?.suggestions || [], error: res.error };
 };

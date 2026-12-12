@@ -30,7 +30,7 @@ test.describe('AI Playlist Generator', () => {
     // into either a sequenced result or a visible error — never left hanging.
     await expect(page.getByText(/curating your playlist/i)).not.toBeVisible({ timeout: 15_000 });
     const result = page.getByText(/sequenced tracks/i);
-    const errorState = page.getByText(/failed|error/i);
+    const errorState = page.getByText(/couldn.t|failed|error|went wrong/i);
     await expect(result.or(errorState)).toBeVisible();
 
     await expectNoHorizontalOverflow(page);

@@ -94,8 +94,8 @@ export const RecommendationExplanationModal: React.FC<RecommendationExplanationM
           setExplanationData(res.data);
         }
       })
-      .catch((err) => {
-        if (isMounted) setError(err?.message || 'Failed to load recommendation explanation');
+      .catch(() => {
+        if (isMounted) setError("Couldn't load recommendation explanation. Try again.");
       })
       .finally(() => {
         if (isMounted) setLoading(false);

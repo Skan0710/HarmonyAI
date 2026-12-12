@@ -37,7 +37,7 @@ export const fetchSongs = async (params: GetSongsParams = {}): Promise<{
   if (response.error || !response.data) {
     return {
       songs: [],
-      error: response.error || 'Failed to load songs',
+      error: response.error || "Couldn't load songs. Try again.",
     };
   }
 
@@ -49,7 +49,7 @@ export const fetchSongs = async (params: GetSongsParams = {}): Promise<{
 
 export const fetchSongById = async (songId: string): Promise<{ song?: Song; error?: string }> => {
   const response = await apiClient<{ success: boolean; data: Song }>(`/songs/${songId}`, { method: 'GET' });
-  const result = extractEnvelopeData(response, 'Failed to load song details');
+  const result = extractEnvelopeData(response, "Couldn't load song details. Try again.");
   return { song: result.data || undefined, error: result.error || undefined };
 };
 
@@ -62,7 +62,7 @@ export const fetchYoutubeVideoIdApi = async (songId: string): Promise<string | n
     `/songs/${songId}/youtube`,
     { method: 'GET' }
   );
-  const result = extractEnvelopeData(response, 'Failed to resolve YouTube video');
+  const result = extractEnvelopeData(response, "Couldn't find a video for this song.");
   return result.data?.videoId || null;
 };
 
@@ -87,14 +87,14 @@ export const fetchSongLyricsApi = async (
     `/songs/${songId}/lyrics`,
     { method: 'GET' }
   );
-  const result = extractEnvelopeData(response, 'Failed to load lyrics');
+  const result = extractEnvelopeData(response, "Couldn't load lyrics. Try again.");
 
   if (result.data) {
     clientLyricsCache.set(songId, result.data);
     return { lyrics: result.data };
   }
 
-  return { error: result.error || 'Failed to load lyrics' };
+  return { error: result.error || "Couldn't load lyrics. Try again." };
 };
 
 export const fetchSimilarSongsApi = async (
@@ -105,7 +105,7 @@ export const fetchSimilarSongsApi = async (
     `/recommendations/similar/${songId}?limit=${limit}`,
     { method: 'GET' }
   );
-  const result = extractEnvelopeData(response, 'Failed to load similar songs');
+  const result = extractEnvelopeData(response, "Couldn't load similar songs. Try again.");
   return { songs: result.data || [], error: result.error || undefined };
 };
 
@@ -113,7 +113,7 @@ export const fetchTrendingSongsApi = async (limit = 10): Promise<{ songs: Song[]
   const response = await apiClient<{ success: boolean; data: Song[] }>(`/music/trending?limit=${limit}`, {
     method: 'GET',
   });
-  const result = extractEnvelopeData(response, 'Failed to load trending songs');
+  const result = extractEnvelopeData(response, "Couldn't load trending songs. Try again.");
   return { songs: result.data || [], error: result.error || undefined };
 };
 
@@ -135,7 +135,7 @@ export const fetchNewReleasesApi = async (
     };
   }>(`/music/new-releases?page=${page}&limit=${limit}`, { method: 'GET' });
 
-  const result = extractEnvelopeData(response, 'Failed to load new releases');
+  const result = extractEnvelopeData(response, "Couldn't load new releases. Try again.");
   const data = result.data;
   return {
     songs: data?.songs || [],
@@ -147,7 +147,7 @@ export const fetchNewReleasesApi = async (
 
 export const fetchGenres = async (): Promise<{ genres: Genre[]; error?: string }> => {
   const response = await apiClient<{ success: boolean; data: Genre[] }>('/genres', { method: 'GET' });
-  const result = extractEnvelopeData(response, 'Failed to load genres');
+  const result = extractEnvelopeData(response, "Couldn't load genres. Try again.");
   return { genres: result.data || [], error: result.error || undefined };
 };
 
@@ -160,19 +160,19 @@ export const fetchArtists = async (params: { search?: string; limit?: number; pa
   const qs = queryParams.toString();
   const endpoint = `/artists${qs ? `?${qs}` : ''}`;
   const response = await apiClient<{ success: boolean; data: Artist[] }>(endpoint, { method: 'GET' });
-  const result = extractEnvelopeData(response, 'Failed to load artists');
+  const result = extractEnvelopeData(response, "Couldn't load artists. Try again.");
   return { artists: result.data || [], error: result.error || undefined };
 };
 
 export const fetchArtistById = async (artistId: string): Promise<{ artist?: Artist; error?: string }> => {
   const response = await apiClient<{ success: boolean; data: Artist }>(`/artists/${artistId}`, { method: 'GET' });
-  const result = extractEnvelopeData(response, 'Failed to load artist profile');
+  const result = extractEnvelopeData(response, "Couldn't load artist profile. Try again.");
   return { artist: result.data || undefined, error: result.error || undefined };
 };
 
 export const fetchSimilarArtists = async (artistId: string): Promise<{ artists: Artist[]; error?: string }> => {
   const response = await apiClient<{ success: boolean; data: Artist[] }>(`/artists/${artistId}/similar`, { method: 'GET' });
-  const result = extractEnvelopeData(response, 'Failed to load similar artists');
+  const result = extractEnvelopeData(response, "Couldn't load similar artists. Try again.");
   return { artists: result.data || [], error: result.error || undefined };
 };
 
@@ -187,12 +187,12 @@ export const fetchAlbums = async (
   const endpoint = `/albums${queryString ? `?${queryString}` : ''}`;
 
   const response = await apiClient<{ success: boolean; data: Album[] }>(endpoint, { method: 'GET' });
-  const result = extractEnvelopeData(response, 'Failed to load albums');
+  const result = extractEnvelopeData(response, "Couldn't load albums. Try again.");
   return { albums: result.data || [], error: result.error || undefined };
 };
 
 export const fetchAlbumById = async (albumId: string): Promise<{ album?: Album; error?: string }> => {
   const response = await apiClient<{ success: boolean; data: Album }>(`/albums/${albumId}`, { method: 'GET' });
-  const result = extractEnvelopeData(response, 'Failed to load album details');
+  const result = extractEnvelopeData(response, "Couldn't load album details. Try again.");
   return { album: result.data || undefined, error: result.error || undefined };
 };

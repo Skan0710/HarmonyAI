@@ -100,7 +100,7 @@ export const useListenRoomStore = create<ListenRoomState>((set, get) => {
     const { data, error } = await request;
     set({ busy: false });
     if (data) start(data);
-    else toast.error(error || 'Could not enter the room');
+    else toast.error(error || "Couldn't enter the room. Try again.");
   };
 
   return {

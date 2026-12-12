@@ -31,11 +31,11 @@ export interface ImportResult {
 export const fetchYearInReviewApi = async (year: number) =>
   extractEnvelopeData<YearInReview>(
     await apiClient(`/users/me/year-in-review?year=${year}`),
-    'Failed to load your year in review'
+    "Couldn't load your year in review. Try again."
   );
 
 export const importPlaylistApi = async (name: string, tracks: CsvTrack[]) =>
   extractEnvelopeData<ImportResult>(
     await apiClient('/playlists/import', { method: 'POST', body: JSON.stringify({ name, tracks }) }),
-    'Failed to import playlist'
+    "Couldn't import playlist. Try again."
   );

@@ -18,7 +18,7 @@ export const JoinPlaylistPage: React.FC = () => {
         toast.success(`You can now add songs to "${playlist.name}"`);
         navigate(`/playlists/${playlist._id}`, { replace: true });
       } else {
-        setError(err || 'Could not join the playlist');
+        setError(err || "Couldn't join the playlist. Try again.");
       }
     });
     return () => {

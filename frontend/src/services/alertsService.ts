@@ -24,23 +24,23 @@ export interface Concert {
 export const fetchNotificationsApi = async () =>
   extractEnvelopeData<{ notifications: AppNotification[]; digestEnabled: boolean }>(
     await apiClient('/notifications'),
-    'Failed to load notifications'
+    "Couldn't load notifications. Try again."
   );
 
 export const markNotificationsReadApi = async () =>
   extractEnvelopeData<{ ok: boolean }>(
     await apiClient('/notifications/read-all', { method: 'POST' }),
-    'Failed to update notifications'
+    "Couldn't update notifications. Try again."
   );
 
 export const setReleaseDigestApi = async (enabled: boolean) =>
   extractEnvelopeData<{ enabled: boolean }>(
     await apiClient('/notifications/digest', { method: 'PUT', body: JSON.stringify({ enabled }) }),
-    'Failed to update preference'
+    "Couldn't update preference. Try again."
   );
 
 export const fetchConcertsApi = async (city: string) =>
   extractEnvelopeData<{ configured: boolean; artistCount: number; concerts: Concert[] }>(
     await apiClient(`/notifications/concerts?city=${encodeURIComponent(city)}`),
-    'Failed to load concerts'
+    "Couldn't load concerts. Try again."
   );

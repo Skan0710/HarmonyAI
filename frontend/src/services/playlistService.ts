@@ -108,7 +108,7 @@ export interface AIPlaylistApiResponse {
 
 export const fetchUserPlaylistsApi = async (): Promise<{ playlists: Playlist[] | null; error: string | null }> => {
   const response = await apiClient<PlaylistsApiResponse>('/playlists');
-  const result = extractEnvelopeList(response, 'Failed to fetch playlists');
+  const result = extractEnvelopeList(response, "Couldn't load playlists. Try again.");
   return { playlists: result.items, error: result.error };
 };
 
@@ -116,7 +116,7 @@ export const fetchPlaylistByIdApi = async (
   id: string
 ): Promise<{ playlist: Playlist | null; error: string | null }> => {
   const response = await apiClient<PlaylistApiResponse>(`/playlists/${id}`);
-  const res = extractEnvelopeData<Playlist>(response, 'Failed to fetch playlist');
+  const res = extractEnvelopeData<Playlist>(response, "Couldn't load playlist. Try again.");
   return { playlist: res.data, error: res.error };
 };
 
@@ -127,7 +127,7 @@ export const createPlaylistApi = async (
     method: 'POST',
     body: JSON.stringify(params),
   });
-  const res = extractEnvelopeData<Playlist>(response, 'Failed to create playlist');
+  const res = extractEnvelopeData<Playlist>(response, "Couldn't create playlist. Try again.");
   return { playlist: res.data, error: res.error };
 };
 
@@ -139,7 +139,7 @@ export const updatePlaylistApi = async (
     method: 'PUT',
     body: JSON.stringify(params),
   });
-  const res = extractEnvelopeData<Playlist>(response, 'Failed to update playlist');
+  const res = extractEnvelopeData<Playlist>(response, "Couldn't update playlist. Try again.");
   return { playlist: res.data, error: res.error };
 };
 
@@ -147,7 +147,7 @@ export const deletePlaylistApi = async (id: string): Promise<{ success: boolean;
   const response = await apiClient<{ success: boolean; message?: string }>(`/playlists/${id}`, {
     method: 'DELETE',
   });
-  return extractSuccess(response, 'Failed to delete playlist');
+  return extractSuccess(response, "Couldn't delete playlist. Try again.");
 };
 
 export const addSongToPlaylistApi = async (
@@ -158,7 +158,7 @@ export const addSongToPlaylistApi = async (
     method: 'POST',
     body: JSON.stringify({ songId }),
   });
-  const res = extractEnvelopeData<Playlist>(response, 'Failed to add song to playlist');
+  const res = extractEnvelopeData<Playlist>(response, "Couldn't add song to playlist. Try again.");
   return { playlist: res.data, error: res.error };
 };
 
@@ -169,7 +169,7 @@ export const removeSongFromPlaylistApi = async (
   const response = await apiClient<PlaylistApiResponse>(`/playlists/${playlistId}/songs/${songId}`, {
     method: 'DELETE',
   });
-  const res = extractEnvelopeData<Playlist>(response, 'Failed to remove song from playlist');
+  const res = extractEnvelopeData<Playlist>(response, "Couldn't remove song from playlist. Try again.");
   return { playlist: res.data, error: res.error };
 };
 
@@ -180,7 +180,7 @@ export const createCollaboratorInviteApi = async (
     `/playlists/${playlistId}/collaborators/invite`,
     { method: 'POST' }
   );
-  const res = extractEnvelopeData<{ token: string }>(response, 'Could not create an invite link');
+  const res = extractEnvelopeData<{ token: string }>(response, "Couldn't create an invite link. Try again.");
   return { token: res.data?.token ?? null, error: res.error };
 };
 
@@ -191,7 +191,7 @@ export const joinPlaylistApi = async (
     method: 'POST',
     body: JSON.stringify({ token }),
   });
-  const res = extractEnvelopeData<Playlist>(response, 'Could not join the playlist');
+  const res = extractEnvelopeData<Playlist>(response, "Couldn't join the playlist. Try again.");
   return { playlist: res.data, error: res.error };
 };
 
@@ -204,7 +204,7 @@ export const removeCollaboratorApi = async (
     `/playlists/${playlistId}/collaborators/${encodeURIComponent(userId)}`,
     { method: 'DELETE' }
   );
-  const res = extractEnvelopeData<Playlist | null>(response, 'Could not remove the collaborator');
+  const res = extractEnvelopeData<Playlist | null>(response, "Couldn't remove the collaborator. Try again.");
   return { playlist: res.data, error: res.error };
 };
 
@@ -217,6 +217,6 @@ export const generateAIPlaylistApi = async (
     method: 'POST',
     body: JSON.stringify(payload),
   });
-  const res = extractEnvelopeData<DedicatedAIPlaylistResponseData>(response, 'Failed to generate AI playlist');
+  const res = extractEnvelopeData<DedicatedAIPlaylistResponseData>(response, "Couldn't generate AI playlist. Try again.");
   return { result: res.data, error: res.error };
 };

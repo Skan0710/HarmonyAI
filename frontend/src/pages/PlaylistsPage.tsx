@@ -63,7 +63,7 @@ export const PlaylistsPage: React.FC = () => {
       setPlaylists((prev) => prev.filter((p) => p._id !== deletingPlaylistId));
       setDeletingPlaylistId(null);
     } else {
-      alert(err || 'Failed to delete playlist');
+      alert(err || "Couldn't delete playlist. Try again.");
     }
   };
 
